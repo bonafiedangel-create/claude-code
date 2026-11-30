@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "images": "node scripts/protect-images.mjs",
     "watermark:check": "node scripts/read-watermark.mjs",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "monogram": "node scripts/make-monogram.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
@@ -33,6 +34,7 @@
     "@types/node": "^22.20.5",
     "@types/react": "^19.3.1",
     "@types/react-dom": "^19.3.0",
+    "opentype.js": "^1.3.4",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "sharp": "^0.35.5",

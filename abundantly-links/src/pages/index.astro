@@ -29,7 +29,8 @@ const year = new Date().getFullYear();
 const ventures = house.length;
 const marquee = ['No panic', 'No perfection', 'Evidence', 'Experience', 'Economics', 'Tested and kept', 'Living well'];
 const statusLabel = { editorial: '', 'editorial-sample': 'Editorial sample', sponsored: 'Sponsored' } as const;
-const srcset = (...imgs: { src: string; width: number }[]) => imgs.map((i) => `${i.src} ${i.width}w`).join(', ');
+const srcset = (...imgs: { src: string; width: number }[]) =>
+  imgs.filter((i, n) => imgs.findIndex((j) => j.width === i.width) === n).map((i) => `${i.src} ${i.width}w`).join(', ');
 const ext = (u: string) => /^https?:/.test(u);
 ---
 
@@ -46,8 +47,8 @@ const ext = (u: string) => /^https?:/.test(u);
     <a class="brand" href="#top">
       {logoDay ? (
         <span class="logo">
-          <img class="day" src="/brand/olive-crest-horizontal.svg" alt="" width="140" height="34" />
-          {logoNight && <img class="night-logo" src="/brand/olive-crest-horizontal-ivory.svg" alt="" width="140" height="34" />}
+          <img class="day" src="/brand/olive-crest-horizontal.svg" alt="" width="142" height="40" />
+          {logoNight && <img class="night-logo" src="/brand/olive-crest-horizontal-ivory.svg" alt="" width="142" height="40" />}
         </span>
       ) : (
         <>
@@ -114,7 +115,7 @@ const ext = (u: string) => /^https?:/.test(u);
                 src={heroJpg.src}
                 width={heroJpg.width}
                 height={heroJpg.height}
-                alt="Mari, editor of Abundantly, in a grey blazer and white shirt"
+                alt="Mari, editor of Abundantly, in a white blazer"
                 fetchpriority="high"
                 draggable="false"
               />
@@ -484,7 +485,7 @@ const ext = (u: string) => /^https?:/.test(u);
           </div>
           <div class="seal-row">
             <a class="seal" href="#media-kit" aria-label="MH, begin a conversation: request the media kit">
-              <span>MH</span>
+              <img class="seal-mark" src="/brand/mh/mh-monogram-parchment.svg" alt="" width="70" height="40" draggable="false" />
             </a>
             <div class="contact">
               <h3>Begin a conversation.</h3>
@@ -570,7 +571,7 @@ const ext = (u: string) => /^https?:/.test(u);
 
       <footer>
         <div class="wrap">
-          <span>Abundantly by Mari · Marilène Hodge Media &amp; Partnerships · {year}</span>
+          <span class="foot-mark"><img src="/brand/mh/mh-monogram-brass.svg" alt="" width="42" height="24" /><span>Abundantly by Mari · Marilène Hodge Media &amp; Partnerships · {year}</span></span>
           <nav aria-label="Legal">
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms of use</a>

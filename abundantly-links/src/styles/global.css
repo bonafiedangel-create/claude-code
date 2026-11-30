@@ -293,8 +293,8 @@ footer button{background:none;border:0;color:var(--candle);font:inherit;letter-s
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* official Olive Crest lockup (cross-fades from ink to the reversed ivory file at night) */
-.bar .logo{position:relative;display:block;height:34px;min-width:140px}
-.bar .logo img{position:absolute;left:0;top:0;height:100%;width:auto;min-width:140px}
+.bar .logo{position:relative;display:block;height:40px;width:142px}
+.bar .logo img{position:absolute;left:0;top:0;height:40px;width:142px}
 .bar .logo .day{opacity:calc(1 - var(--n))}
 .bar .logo .night-logo{opacity:var(--n)}
 
@@ -367,3 +367,8 @@ html.js.first-visit .loader{display:grid}
 
 /* the night is not laid out (and its fonts not fetched) until the visitor scrolls near it */
 .night{content-visibility:auto;contain-intrinsic-size:auto 3200px}
+
+/* MH monogram in the wax seal and footer */
+.seal .seal-mark{width:66px;height:auto;opacity:.92;filter:drop-shadow(0 -1px 0 rgba(0,0,0,.45)) drop-shadow(0 1px 0 rgba(255,255,255,.12));pointer-events:none}
+.foot-mark{display:inline-flex;align-items:center;gap:14px}
+.foot-mark img{width:42px;height:auto;opacity:.85}

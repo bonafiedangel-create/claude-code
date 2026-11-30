@@ -39,3 +39,14 @@ Open **links.abundantlymari.com/stats** and enter the stats password. You'll see
 ## Check if a copied photo is yours
 
 `npm run watermark:check -- path/to/the-copy.jpg` gives a percentage: 90% or more proves it was saved from your site.
+
+## The Marilène Hodge (MH) logo files
+
+Everything is in `brand-kit/marilene-hodge/`:
+
+- `shopify/`: ready to upload. In Shopify › Online Store › Themes › Customize › Header › Logo, use
+  `shopify-header-logo-bordeaux-1200.png` on a light header, or the parchment version on a dark one.
+  Theme settings › Favicon: `shopify-favicon-512.png`. Social sharing image: one of the seal files.
+- `svg/` and `png/`: the monogram, the seal and the horizontal lockup in brass, Bordeaux, parchment and oxblood.
+
+To change the letterforms or colours, edit `scripts/make-monogram.mjs` and run `npm run monogram`.

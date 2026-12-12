@@ -1,22 +1,45 @@
-# Outreach drafts — NOT SENT. Owner reviews and sends personally.
+# Outreach drafts — NOT SENT. From mari@abundantlymari.com after Lisa approves.
+Voice rules applied: no em-dashes, "complimentary" not "free", sign-off "Abundantly yours,".
 
-## Ch1 — reply to an inbound "write my story" request
-Subject: Re: your story
-Hi {first_name}, thanks for reaching out about {company}. Magazine features are chosen editorially, so I can't promise placement, and I want to be upfront about that.
-What I can do: write your founder story for you to publish on your own site, LinkedIn and press kit. One 45-minute interview, a 1,200-word story and 3 LinkedIn posts, delivered in 7 days, for $750.
-If you want it, here's the link to book and pay: {payment_link}. I have {N} spots before January.
-{signature}
+## 1. Joy Brown Kirst, Modern Age Skin (reply in existing thread) — Feature Kit $350
+Hi Joy,
 
-## Ch2 — brand that sent a sample
-Subject: {brand} × {magazine}: partner feature
-Hi {first_name}, thank you for sending {product}. Our editorial picks stay independent, and any product we cover editorially is disclosed as gifted.
-Separately, we run a clearly labeled Partner Feature section: a 600-word story about {brand}'s founder and product, with your approval, shared to our {audience_size} readers. $500.
-Interested? {payment_link}
-{signature}
+I hope the feature has been well received on your side. It was a pleasure to tell your story.
 
-## Ch3 — past profile subject
-Subject: quick favor + an offer
-Hi {first_name}, I loved telling {company}'s story. Two things:
-1) Do you know a founder who should have their story written? I pay a $100 referral fee per booked client.
-2) If you want a fresh version for your site or a fundraise deck, I now offer it as a service: $750.
-{signature}
+Several founders have asked whether they can reuse their Abundantly feature, so I have put together a Feature Kit. It includes a 12-month licence to republish the full piece on your site, emails and press page, three ready-to-post social captions, three pull quotes, and an "As featured in Abundantly" line. It is $350.
+
+This is separate from our editorial coverage, which stays independent and is never paid for. Linking to the feature remains complimentary, as always.
+
+Would this be useful for Modern Age Skin? If so, I will send the invoice and deliver within three business days.
+
+Abundantly yours,
+Marilène
+
+## 2. Selda Kaplan, Third Hour Sleep (new email; she wrote via the site form Nov 10) — affiliate
+Hi Selda,
+
+Thank you for the correction on your Black Friday details, and for being so direct about the everyday price. I appreciated that.
+
+Yes, I would like to hear about your affiliate programme. Could you send the terms and how to join? Any link we use is disclosed to readers, and it has no bearing on what we choose to cover.
+
+No sample is needed for now. I will ask if we plan a tested piece.
+
+Abundantly yours,
+Marilène
+
+## 3. Kanika Narula, unfilter. (reply in existing thread; her Dec 7 note is unanswered) — keep editorial clean
+Hi Kanika,
+
+Thank you for the methodology overview, the imagery and such a thorough reply. I am sorry for my slow response.
+
+I would like to go ahead with the written founder Q&A for independent editorial consideration in 2027. I will send questions by email this week. Since you deliver within the UK only for now, I will frame it around SkinDecoder as a tool readers can use from anywhere.
+
+Abundantly yours,
+Marilène
+
+(No paid offer in #3 on purpose: the editorial decision is still open. The Feature Kit is offered only after a piece runs.)
+
+## LinkedIn post — Founder Story $750 (Lisa posts from her own profile)
+I write founder stories for Abundantly. Founders often ask if I can write theirs.
+So I am opening four January spots: your story, written for your own site, LinkedIn and press kit. Written Q&A, 1,200 words, three posts, seven days. $750.
+This is a writing service, separate from Abundantly's independent editorial. Message me "story" for details.

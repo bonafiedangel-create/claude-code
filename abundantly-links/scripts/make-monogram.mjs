@@ -22,13 +22,14 @@ const r2 = (n) => Math.round(n * 100) / 100;
 const pathD = (font, text, x, y, size, opts) => font.getPath(text, x, y, size, opts).toPathData(2);
 const bbox = (font, text, x, y, size, opts) => font.getPath(text, x, y, size, opts).getBoundingBox();
 
-/* ---------- the monogram: M and H sharing one stem ---------- */
-// The H's left stem sits exactly on the M's right stem. 0.5317 was measured by scanning both
-// glyphs (M at weight 500, H at 400) so the two stems line up to the pixel.
-const SHARED_STEM = 0.5317;
+/* ---------- the monogram: the H tucked into the M's right leg (approved option "0.2") ---------- */
+// The H overlaps the M by 20% of the H's width, so its left stem sits just inside the M's
+// right leg and the two stems read as a doubled line.
+const OVERLAP = 0.2;
 function monogram(size = 300) {
-  const hx = size * SHARED_STEM;
   const m = bbox(upright, 'M', 0, 0, size);
+  const h0 = bbox(light, 'H', 0, 0, size);
+  const hx = m.x2 - (h0.x2 - h0.x1) * OVERLAP - h0.x1;
   const h = bbox(light, 'H', hx, 0, size);
   const x1 = Math.min(m.x1, h.x1), x2 = Math.max(m.x2, h.x2), y1 = Math.min(m.y1, h.y1), y2 = Math.max(m.y2, h.y2);
   return {

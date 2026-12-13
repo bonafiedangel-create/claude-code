@@ -2,7 +2,7 @@
 
 Date: 13 December 2026. Build: the `folio/` folder at this commit.
 
-**How it was tested.** The finished app was driven through its normal screens by Playwright in headless Chromium, served from a local static server. Scripts are in `tools/audit/`. 88 checks ran (70 workflow, 18 accessibility and layout); all passed on the final run. Rendered screens and exported files were then inspected by eye. Speech was replaced by a recording stub so that timing and overlap could be measured; no real audio was listened to.
+**How it was tested.** The finished app was driven through its normal screens by Playwright in headless Chromium, served from a local static server. Scripts are in `tools/audit/`. 88 checks ran (70 workflow, 18 accessibility and layout); all passed on the final run. Rendered screens and exported files were then inspected by eye. Live speech was replaced by a recording stub so that timing and overlap could be measured. The recorded guide voice added afterwards was checked with real playback of the shipped MP3 files in headless Chromium (17 further checks, `tools/audit/voice.js`, all passed): each line plays its own clip at 1.08× with pitch preserved, waits for a choice, pauses, resumes, replays, stops on exit, never overlaps, and falls back to the live voice when a clip is missing or the wording has changed. No person listened to the audio during testing.
 
 "Observed" below means a check ran and the result was read. "Not tested" means nobody and nothing exercised it.
 
@@ -31,7 +31,7 @@ Date: 13 December 2026. Build: the `folio/` folder at this commit.
 
 ## Not tested
 
-- **Real audio.** No one listened to the walkthrough. Voice quality, and pause/resume on browsers whose speech engines handle pausing poorly (some Android builds), are unknown.
+- **Real audio.** No one listened to the walkthrough during testing; the recorded clips were verified to play, not judged by ear. Live-voice quality for text without a clip, and pause/resume on browsers whose speech engines handle pausing poorly (some Android builds), are unknown.
 - **Inside the Claude artifact host.** Host text-to-speech, host downloads, the real account-name hand-off and storage behaviour in the artifact frame were not exercised. The code paths exist with fallbacks; only the browser fallbacks were run.
 - **Real phones.** No physical iOS or Android device. The share sheet, the on-screen keyboard keeping the caption field and save reachable, and safe-area insets were checked only by layout rules in an emulated viewport.
 - **Other browsers.** Chromium only. Safari and Firefox were not run.

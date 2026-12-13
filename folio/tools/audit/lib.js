@@ -28,6 +28,8 @@ async function open(opts = {}) {
   page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('CONSOLE ' + m.text()); });
   if (opts.speech !== false) await page.addInitScript(speechStub);
+  // The older checks measure the live-voice path; opts.clips keeps the recorded clips on.
+  if (!opts.clips) await page.addInitScript(() => { let c; Object.defineProperty(window, 'FOLIO_CONFIG', { configurable: true, get: () => c, set: (v) => { if (v && v.voice) v.voice.clips = {}; c = v; } }); });
   if (opts.init) await page.addInitScript(opts.init);
   await page.goto(URL);
   await page.waitForSelector('#main h1');

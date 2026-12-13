@@ -65,3 +65,7 @@ node deliver.js                                      # re-creates deliverables/
 ```
 
 `FolioStore.failNext = true` in the console makes the next save fail, to see the failed-save state.
+
+## Guide voice
+
+The walkthrough and the three Help introductions are recorded clips in `assets/voice/` (MP3, an elderly British male voice, "Grant Gravitas", generated with ElevenLabs), played 8% faster than recorded with pitch preserved. `js/config.js` lists each clip against the exact words it speaks. If you change a line of copy, that line is read by a live voice (the artifact host's, or the browser's, preferring a British male voice) until you record a replacement and list it. Text with no clip, such as a buyer's own introduction script, always uses the live voice. `tools/audit/voice.js` checks playback, pause, resume, replay, stop on exit and the fallbacks.

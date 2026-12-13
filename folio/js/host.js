@@ -30,10 +30,22 @@
   }
   function pickVoice() {
     const en = voices.filter((v) => /^en/i.test(v.lang));
-    const prefer = ['Samantha', 'Serena', 'Karen', 'Moira', 'Google UK English Female', 'Microsoft Aria', 'Microsoft Jenny', 'Google US English'];
+    const cfg = (window.FOLIO_CONFIG && window.FOLIO_CONFIG.voice) || {};
+    const prefer = cfg.browserVoices || [];
     for (const p of prefer) { const v = en.find((x) => x.name.includes(p)); if (v) return v; }
-    return en.find((v) => v.default) || en[0] || null;
+    return en.find((v) => /^en[-_]GB/i.test(v.lang)) || en.find((v) => v.default) || en[0] || null;
   }
+
+  /* Recorded narration. A clip plays only when the words on screen match the
+     words it was recorded from; edited copy falls back to a live voice. */
+  const norm = (s) => String(s || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+  function clipFor(text) {
+    const clips = ((window.FOLIO_CONFIG && window.FOLIO_CONFIG.voice) || {}).clips || {};
+    const n = norm(text);
+    for (const k in clips) if (norm(k) === n) return clips[k];
+    return null;
+  }
+  let player = null;
 
   /* One utterance at a time, ever. Every speak() first stops whatever is
      playing and bumps a token, so a late callback from an older utterance
@@ -51,6 +63,13 @@
       this.stop();
       const my = ++this.token;
       const cfg = (window.FOLIO_CONFIG && window.FOLIO_CONFIG.voice) || {};
+      // Recorded clip first, started inside the click so playback is allowed.
+      const src = typeof window.Audio === 'function' ? clipFor(text) : null;
+      if (src) {
+        const r = await this._clip(src, cfg.clipRate || 1, my);
+        if (r) return r;
+        if (my !== this.token) return 'stopped';
+      }
       const t = caps.tts !== undefined ? caps.tts : await withTimeout(cap('tts'), claude ? 1500 : 0);
       if (my !== this.token) return 'stopped';
       if (t) {
@@ -78,7 +97,7 @@
             const v = pickVoice();
             if (v) u.voice = v;
             u.lang = (v && v.lang) || 'en-US';
-            u.rate = 0.98; u.pitch = 1;
+            u.rate = cfg.rate || 1; u.pitch = 1;
             u.onstart = () => { if (my === this.token) this._set('speaking'); };
             u.onend = () => finish(my === this.token ? 'done' : 'stopped');
             u.onerror = (ev) => finish(ev && (ev.error === 'interrupted' || ev.error === 'canceled') ? 'stopped' : 'unavailable');
@@ -95,20 +114,47 @@
       return 'unavailable';
     },
 
+    /** Resolves 'done' | 'stopped', or null when the clip cannot play. */
+    _clip(src, rate, my) {
+      return new Promise((resolve) => {
+        let settled = false;
+        const a = player || (player = new Audio());
+        const finish = (r) => {
+          if (settled) return; settled = true;
+          a.onended = a.onerror = null; this._endClip = null;
+          if (my === this.token) this._set('idle');
+          resolve(r);
+        };
+        this._endClip = () => finish('stopped');
+        try {
+          a.preload = 'auto'; a.src = src;
+          a.preservesPitch = true; a.defaultPlaybackRate = rate; a.playbackRate = rate;
+          a.onended = () => finish(my === this.token ? 'done' : 'stopped');
+          a.onerror = () => finish(null);
+          this.engine = 'clip';
+          this._set('speaking');
+          const p = a.play();
+          if (p && p.catch) p.catch(() => finish(my === this.token ? null : 'stopped'));
+        } catch (e) { finish(null); }
+      });
+    },
+
     stop() {
       this.token++;
+      try { if (player) player.pause(); } catch (e) {}
+      if (this._endClip) this._endClip();
       try { if (caps.tts) caps.tts.stop(); } catch (e) {}
       try { if (webSpeech) window.speechSynthesis.cancel(); } catch (e) {}
       this._set('idle');
     },
     pause() {
       if (this.state !== 'speaking') return;
-      try { this.engine === 'host' ? caps.tts.pause() : window.speechSynthesis.pause(); } catch (e) {}
+      try { this.engine === 'clip' ? player.pause() : this.engine === 'host' ? caps.tts.pause() : window.speechSynthesis.pause(); } catch (e) {}
       this._set('paused');
     },
     resume() {
       if (this.state !== 'paused') return;
-      try { this.engine === 'host' ? caps.tts.resume() : window.speechSynthesis.resume(); } catch (e) {}
+      try { this.engine === 'clip' ? player.play() : this.engine === 'host' ? caps.tts.resume() : window.speechSynthesis.resume(); } catch (e) {}
       this._set('speaking');
     }
   };
@@ -156,5 +202,5 @@
     } catch (e) { return ''; }
   }
 
-  window.FolioHost = { inClaude: !!claude, Narrator, saveFile, suggestedName, hasVoiceEngine: () => !!caps.tts || webSpeech };
+  window.FolioHost = { inClaude: !!claude, Narrator, saveFile, suggestedName, hasVoiceEngine: () => !!caps.tts || webSpeech || typeof window.Audio === 'function' };
 })();

@@ -1,0 +1,67 @@
+# Folio
+
+A white-label creator studio: bring your brand, turn one idea into a carousel cover, a vertical story and a quote card, and open exactly where you left off. "Folio" is a working name (see *White-label* below).
+
+This folder is self-contained. It has its own assets, sample data and storage and shares nothing with the rest of the repository.
+
+## Run it
+
+No build step and no dependencies.
+
+```
+cd folio
+python3 -m http.server 8765     # any static server works
+# open http://localhost:8765
+```
+
+Serve it over http(s); opening `index.html` from disk blocks the local fonts in some browsers.
+
+## What is where
+
+| Path | Purpose |
+| --- | --- |
+| `index.html`, `css/folio.css` | Shell and the single light theme |
+| `js/config.js` | **White-label configuration** (the one place a product owner edits) |
+| `js/store.js` | IndexedDB storage, with an in-memory fallback |
+| `js/host.js` | Speech, file saving and account-name adapters (Claude artifact host, then browser fallbacks) |
+| `js/render.js` | One canvas renderer for previews, thumbnails, exports and the brand sheet |
+| `js/core.js` | Data model, Desk priority, assets, saving, backup and restore |
+| `js/app.js`, `js/editor.js`, `js/brand.js` | Onboarding, Desk, Week, editor, Brand, Help |
+| `js/sample.js`, `assets/sample/` | The fictional Halden Light sample studio |
+| `fonts/` | Instrument Serif, Instrument Sans, Bricolage Grotesque, Newsreader (SIL OFL, licence included) |
+| `tools/make-sample-art.js` | Regenerates the three sample stills |
+| `tools/audit/` | The Playwright acceptance checks behind `deliverables/VERIFICATION.md` |
+| `deliverables/` | Previews, real exports, brand sheets and the verification report |
+
+## White-label
+
+Level one, the product owner: edit `js/config.js`. It holds the kit name, the masthead mark, the starter theme (type pairing and colors), the welcome copy, the guide voice and whether the sample studio ships.
+
+Level two, each buyer: everything under **Brand** in the app. A buyer's kit lives only in their own browser storage and their exports carry only the identity and details they tick.
+
+## Storage, in plain terms
+
+A studio lives in the browser it was made in (IndexedDB): identity, logos, photos, drafts, schedule, setup progress and the voice choice. Nothing is uploaded. Clearing site data or switching browser or device loses it, so **Help → Back up workspace** writes one JSON file with every image inside it, and **Restore backup** rebuilds the studio from that file after showing what it replaces. If the browser refuses storage, Folio says so in the save chip and keeps working in memory for the session.
+
+## Host notes (Claude artifact)
+
+- Spoken walkthrough uses the host's text-to-speech when present, otherwise the browser's speech engine, otherwise the written steps with a one-sentence explanation. Playback only; no microphone.
+- Exports go through the host's download capability when present, otherwise a normal browser download; on phones the share sheet is used where the browser offers it. If neither path exists, the export dialog shows the full-size image to press-and-hold or right-click.
+- The account display name is offered on the first screen only when the host supplies it. It is never required.
+- Storage inside an artifact is per browser, as above.
+- No publishing or analytics integrations are included, so none are shown. *Export* creates a file; *Mark published* only records that you posted it.
+- Pantone references are stored as typed. There is no Pantone lookup or conversion.
+
+## Sample imagery
+
+The three "After the Light" stills are original rendered illustrations made for this kit by `tools/make-sample-art.js`. They are not photographs and use no third-party material, so no credit is required. Swap in photography by replacing the files in `assets/sample/`.
+
+## Tests
+
+```
+cd folio && python3 -m http.server 8765 &
+cd tools/audit && node audit.js && node a11y.js     # needs Playwright with Chromium
+node deliver.js                                      # re-creates deliverables/
+```
+
+`FolioStore.failNext = true` in the console makes the next save fail, to see the failed-save state.

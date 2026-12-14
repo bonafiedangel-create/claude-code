@@ -82,13 +82,13 @@ const ext = (u: string) => /^https?:/.test(u);
             <a class="btn btn-solid" data-magnet href="#signal">
               Get The Weekly Signal{' '}
               <span class="arrow" aria-hidden="true">
-                →
+                <svg class="ic r" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
             </a>
             <a class="btn btn-ghost" data-magnet href="https://abundantlymari.com">
-              Visit the site{' '}
+              Discover the site{' '}
               <span class="arrow" aria-hidden="true">
-                ↗
+                <svg class="ic ur" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
             </a>
           </div>
@@ -153,7 +153,7 @@ const ext = (u: string) => /^https?:/.test(u);
                   <span class="d">{l.data.description}</span>
                 </span>
                 <span class="go" aria-hidden="true">
-                  →
+                  <svg class="ic r" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
               </a>
             </li>
@@ -245,9 +245,9 @@ const ext = (u: string) => /^https?:/.test(u);
                             aria-disabled={d.sample ? 'true' : undefined}
                             data-track={p.id}
                           >
-                            Shop{' '}
+                            Discover{' '}
                             <span class="arrow" aria-hidden="true">
-                              ↗
+                              <svg class="ic ur" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </span>
                             <span class="sr-only"> {d.name}</span>
                           </a>
@@ -289,9 +289,9 @@ const ext = (u: string) => /^https?:/.test(u);
                         data-track={p.id}
                         style="align-self:flex-start"
                       >
-                        Shop this pick{' '}
+                        Discover this pick{' '}
                         <span class="arrow" aria-hidden="true">
-                          ↗
+                          <svg class="ic ur" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </span>
                       </a>
                     </div>
@@ -303,19 +303,19 @@ const ext = (u: string) => /^https?:/.test(u);
         </div>
         <div class="ctrls">
           <button type="button" class="round" id="prev" aria-label="Previous pick">
-            ←
+            <svg class="ic l" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <span class="hint" id="hint" aria-live="polite">
             Drag to spin · tap to read
           </span>
           <button type="button" class="round" id="next" aria-label="Next pick">
-            →
+            <svg class="ic r" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
         </div>
-        <p class="disclose">{settings.disclosure}</p>
+        <p class="disclose">{settings.disclosure}{settings.disclosureUrl && <> <a href={settings.disclosureUrl}>Affiliate disclosure</a></>}</p>
         {amazon && <p class="disclose">As an Amazon Associate, Abundantly earns from qualifying purchases.</p>}
         <a class="archive-link" href="/picks">
-          All past picks →
+          All past picks <svg class="ic r" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
       </div>
     </section>
@@ -346,7 +346,7 @@ const ext = (u: string) => /^https?:/.test(u);
             <button class="btn btn-solid" type="submit" data-magnet>
               Send me the Signal{' '}
               <span class="arrow" aria-hidden="true">
-                →
+                <svg class="ic r" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
             </button>
             <p class="note" id="formNote" role="status" aria-live="polite">
@@ -367,7 +367,7 @@ const ext = (u: string) => /^https?:/.test(u);
         <a href="#founder">
           Meet the woman behind the work{' '}
           <span class="chev" aria-hidden="true">
-            ↓
+            <svg class="ic d" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </span>
         </a>
       </div>
@@ -413,7 +413,7 @@ const ext = (u: string) => /^https?:/.test(u);
               </div>
               <div>
                 <b data-count={ventures}>{ventures}</b>
-                <span>Ventures, one desk</span>
+                <span>Brands, one desk</span>
               </div>
               <div>
                 <b>FR · EN</b>
@@ -453,7 +453,7 @@ const ext = (u: string) => /^https?:/.test(u);
                       <a href={h.data.url}>
                         {h.data.cta}{' '}
                         <span class="arrow" aria-hidden="true">
-                          →
+                          <svg class="ic r" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </span>
                       </a>
                     </div>
@@ -495,29 +495,32 @@ const ext = (u: string) => /^https?:/.test(u);
                 Brand partnerships, media and speaking enquiries.
                 <br />
                 Business line{' '}
+                {settings.partnershipsEmail && <><span class="tel">{settings.partnershipsEmail}</span> · </>}
                 <a class="tel" href={`tel:+1${settings.businessLine.replace(/\D/g, '')}`}>
                   {settings.businessLine}
                 </a>
               </p>
               <div class="cta-row">
                 <a class="btn btn-candle" data-magnet href="https://marilenehodge.com">
-                  Visit marilenehodge.com{' '}
+                  Discover marilenehodge.com{' '}
                   <span class="arrow" aria-hidden="true">
-                    ↗
+                    <svg class="ic ur" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </span>
                 </a>
-                <a class="btn btn-line" data-magnet href="#media-kit">
-                  Request the media kit{' '}
+                <a class="btn btn-line" data-magnet href={settings.partnershipsEmail ? `mailto:${settings.partnershipsEmail}?subject=Partnership%20enquiry` : '#media-kit'}>
+                  {settings.partnershipsEmail ? 'Email the partnerships desk' : 'Request the media kit'}{' '}
                   <span class="arrow" aria-hidden="true">
-                    →
+                    <svg class="ic r" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </span>
                 </a>
               </div>
-              <div class="socials">
-                {settings.founderSocials.map((s) => (
-                  <a href={s.url}>{s.label}</a>
-                ))}
-              </div>
+              {settings.founderSocials.length > 0 && (
+                <div class="socials">
+                  {settings.founderSocials.map((s) => (
+                    <a href={s.url}>{s.label}</a>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -562,7 +565,7 @@ const ext = (u: string) => /^https?:/.test(u);
               <button class="btn btn-candle" type="submit">
                 Send the request{' '}
                 <span class="arrow" aria-hidden="true">
-                  →
+                  <svg class="ic r" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
               </button>
             </div>
@@ -579,7 +582,7 @@ const ext = (u: string) => /^https?:/.test(u);
             <a href="/terms">Terms of use</a>
             <span>© {year} Marilène Hodge</span>
             <button type="button" id="sunrise">
-              Back to morning ↑
+              Back to morning <svg class="ic u" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </nav>
         </div>

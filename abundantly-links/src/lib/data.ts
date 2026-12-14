@@ -10,6 +10,8 @@ export const settings = z
     businessLine: z.string(),
     currentIssueUrl: z.string(),
     disclosure: z.string().refine((s) => !s.includes('—'), 'Disclosure contains an em dash.'),
+    disclosureUrl: z.string().optional(),
+    partnershipsEmail: z.string().optional(),
     abundantlySocials: z.array(z.object({ label: z.string(), url: z.string() })),
     founderSocials: z.array(z.object({ label: z.string(), url: z.string() })),
   })

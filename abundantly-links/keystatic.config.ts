@@ -130,6 +130,8 @@ export default config({
         businessLine: fields.text({ label: 'Business line' }),
         currentIssueUrl: fields.url({ label: 'Current issue link' }),
         disclosure: fields.text({ label: 'Affiliate disclosure', multiline: true }),
+        disclosureUrl: fields.url({ label: 'Affiliate disclosure page' }),
+        partnershipsEmail: fields.text({ label: 'Partnerships email' }),
         abundantlySocials: fields.array(fields.object({ label: fields.text({ label: 'Name' }), url: fields.url({ label: 'Link' }) }), {
           label: 'Abundantly socials',
           itemLabel: (p) => p.fields.label.value,

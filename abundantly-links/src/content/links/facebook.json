@@ -1,1 +1,9 @@
-{ "title": "Facebook", "description": "Abundantly on Facebook.", "url": "https://facebook.com/shopmarilene", "badge": "", "highlight": false, "order": 6, "visible": true }
+{
+  "badge": "",
+  "highlight": false,
+  "visible": true,
+  "title": "Facebook",
+  "description": "Abundantly on Facebook.",
+  "url": "https://facebook.com/shopmarilene",
+  "order": 7
+}

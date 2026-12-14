@@ -10,7 +10,8 @@
     "images": "node scripts/protect-images.mjs",
     "watermark:check": "node scripts/read-watermark.mjs",
     "format": "prettier --write .",
-    "monogram": "node scripts/make-monogram.mjs"
+    "monogram": "node scripts/make-monogram.mjs",
+    "artifact": "node scripts/make-artifact.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",

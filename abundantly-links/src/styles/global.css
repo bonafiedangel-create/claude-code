@@ -372,3 +372,10 @@ html.js.first-visit .loader{display:grid}
 .seal .seal-mark{width:66px;height:auto;opacity:.92;filter:drop-shadow(0 -1px 0 rgba(0,0,0,.45)) drop-shadow(0 1px 0 rgba(255,255,255,.12));pointer-events:none}
 .foot-mark{display:inline-flex;align-items:center;gap:14px}
 .foot-mark img{width:42px;height:auto;opacity:.85}
+
+/* a real pick with no photo yet: the brand's name in type, never a drawing of its product */
+.plate-art{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:20px}
+.plate-art i{font-family:var(--display);font-style:italic;font-size:44px;line-height:1;color:var(--terra-ink)}
+.plate-art small{font-family:var(--label);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--taupe-ink)}
+
+[hidden]{display:none!important}

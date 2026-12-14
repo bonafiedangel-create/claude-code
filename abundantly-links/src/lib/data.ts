@@ -26,7 +26,9 @@ export const isLive = (p: Pick, today = todayET()) =>
 
 /** Picks that are live now or scheduled within the next 14 days (the browser hides the future ones until their day). */
 export async function homePicks() {
-  const all = (await getCollection('picks')).sort(byOrder);
+  // Placeholder picks show while editing locally, never on the live site (unless SHOW_SAMPLES=true).
+  const showSamples = import.meta.env.DEV || import.meta.env.SHOW_SAMPLES === 'true';
+  const all = (await getCollection('picks')).filter((p) => showSamples || !p.data.sample).sort(byOrder);
   const soon = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
   const today = todayET();
   return all.filter((p) => (!p.data.publishUntil || p.data.publishUntil >= today) && (!p.data.publishFrom || p.data.publishFrom <= soon));

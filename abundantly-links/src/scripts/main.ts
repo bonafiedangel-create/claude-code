@@ -199,7 +199,7 @@ function place() {
       c.setAttribute('aria-hidden', String(i !== fi));
       c.inert = i !== fi;
     });
-    if (cards[fi]) hint.textContent = `${fi + 1} of ${N} · ${cards[fi].querySelector('h3')?.textContent}`;
+    if (cards[fi] && N > 1) hint.textContent = `${fi + 1} of ${N} · ${cards[fi].querySelector('h3')?.textContent}`;
   }
 }
 const goTo = (i: number) => {
@@ -212,11 +212,25 @@ const unflip = () => cards.forEach((x) => x.classList.remove('flipped'));
 if (allCards.length) {
   stage.classList.add('ring-ready');
   stage.tabIndex = 0;
+  // If only one of week/month has picks, show that one and hide the toggle.
+  const live = allCards.filter((c) => !c.hidden);
+  const has = (m: string) => live.some((c) => c.dataset.period === m);
+  const toggle = $('.toggle');
+  if (toggle && !(has('week') && has('month'))) {
+    toggle.hidden = true;
+    if (!has('week') && has('month')) mode = 'month';
+  }
   layout();
+  if (N <= 1) {
+    $('#prev')!.hidden = true;
+    $('#next')!.hidden = true;
+    if (N === 1) hint.textContent = 'Tap the card to read the note';
+  }
   watch.observe(stage);
   addEventListener('resize', layout);
 
   stage.addEventListener('pointerdown', (e) => {
+    if (N <= 1) return;
     dragging = true;
     decided = false;
     moved = false;

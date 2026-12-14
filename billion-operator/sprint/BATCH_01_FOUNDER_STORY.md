@@ -1,5 +1,5 @@
 # Batch 01 — Founder Story pitches (scheduled: Mon 2026-12-14, 8:00 AM ET, from mari@abundantlymari.com)
-Status: READY, NOT SENT. Facts verified on each brand's own site 2026-12-12. No prior contact found in Titan, Gmail or Notion.
+Status: SENT 2026-12-14 08:01 ET (all three confirmed in Titan Sent). Facts verified on each brand's own site 2026-12-12. No prior contact found in Titan, Gmail or Notion.
 
 Held back (possible duplicate): LAVANAĒ and District Candle Lab are on an open Work Board card ("Studio paid pilot: first five approaches"). Not pitched here.
 Skipped: Pemi (no founder named), Sum of All and Nakery (contact form only).

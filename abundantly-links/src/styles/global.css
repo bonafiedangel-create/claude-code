@@ -383,3 +383,9 @@ html.js.first-visit .loader{display:grid}
 .ic{width:1em;height:1em;vertical-align:-.12em;display:inline-block}.ic.ur{transform:rotate(-45deg)}.ic.u{transform:rotate(-90deg)}.ic.d{transform:rotate(90deg)}.ic.l{transform:rotate(180deg)}
 .disclose a{color:var(--terra-ink)}
 .contact .tel{white-space:nowrap}
+
+/* "Discover" is longer than "Shop": keep the button inside the card */
+.info .row .offer{min-width:0;flex:1 1 0}
+.info .row .shop{flex:none;padding:10px 12px;letter-spacing:.14em;white-space:nowrap;margin-left:auto}
+.plate-art{padding-top:34px}
+.plate-art i{font-size:38px}

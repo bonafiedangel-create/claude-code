@@ -28,9 +28,12 @@ export const isLive = (p: Pick, today = todayET()) =>
 
 /** Picks that are live now or scheduled within the next 14 days (the browser hides the future ones until their day). */
 export async function homePicks() {
-  // Placeholder picks show while editing locally, never on the live site (unless SHOW_SAMPLES=true).
-  const showSamples = import.meta.env.DEV || import.meta.env.SHOW_SAMPLES === 'true';
-  const all = (await getCollection('picks')).filter((p) => showSamples || !p.data.sample).sort(byOrder);
+  // The ring needs company to turn: placeholder picks fill a period (week or month) until it
+  // has 4 real picks, then they drop out on their own. HIDE_SAMPLES=true removes them outright.
+  const everything = (await getCollection('picks')).sort(byOrder);
+  const hide = import.meta.env.HIDE_SAMPLES === 'true';
+  const realCount = (period: string) => everything.filter((p) => !p.data.sample && p.data.period === period).length;
+  const all = everything.filter((p) => !p.data.sample || (!hide && realCount(p.data.period) < 4));
   const soon = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
   const today = todayET();
   return all.filter((p) => (!p.data.publishUntil || p.data.publishUntil >= today) && (!p.data.publishFrom || p.data.publishFrom <= soon));

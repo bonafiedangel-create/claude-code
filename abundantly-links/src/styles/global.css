@@ -389,3 +389,8 @@ html.js.first-visit .loader{display:grid}
 .info .row .shop{flex:none;padding:10px 12px;letter-spacing:.14em;white-space:nowrap;margin-left:auto}
 .plate-art{padding-top:34px}
 .plate-art i{font-size:38px}
+.info .row{flex-wrap:wrap;row-gap:8px}
+.info .row .offer{flex:1 1 100%;overflow-wrap:normal}
+.info .row .offer:empty{display:none}
+.plate-art{padding-top:52px}
+.plate-art i{font-size:34px}

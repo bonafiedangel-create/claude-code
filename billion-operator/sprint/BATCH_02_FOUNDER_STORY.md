@@ -1,5 +1,5 @@
 # Batch 02 — Founder Story pitches (scheduled: Tue 2026-12-15, 8:00 AM ET, from mari@abundantlymari.com)
-Status: READY, NOT SENT. Facts taken from each brand's own site as loaded 2026-12-13. No prior contact found in Titan, Gmail or Notion on 2026-12-13.
+Status: 6 of 8 SENT 2026-12-15 08:02 ET (1, 4, 5, 6, 7, 8; all confirmed in Titan Sent). HELD, not sent: 2 Adjourn Teahouse and 3 Georgia Grinders (bereavement content, awaiting owner review). Facts taken from each brand's own site as loaded 2026-12-13. No prior contact found in Titan, Gmail or Notion on 2026-12-13.
 Send time 8:00 AM ET set by owner on 2026-12-13.
 
 Footer on every email:

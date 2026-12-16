@@ -517,10 +517,8 @@ footer .credit em{font-family:var(--academia);font-style:italic;font-size:24px;l
 /* Real product photographs fill the top of the card edge to edge (drawn symbols keep the glow). */
 .art img{inset:0;width:100%;height:100%;object-fit:cover;filter:none}
 
-/* L'Iris, the Marilène Hodge emblem, as the signature that links her sites. Drawn from the approved
-   emblem as a mask, so it takes the colour of the text around it. */
+/* L'Iris, the Marilène Hodge emblem, as the one signature that links her sites: placed once, at the sunset.
+   The supplied vector is used as a mask, so it takes the colour of the light around it. */
 .iris{display:block;aspect-ratio:695.8/1120;background:currentColor;-webkit-mask:var(--iris) center/contain no-repeat;mask:var(--iris) center/contain no-repeat}
-.iris-dusk{width:26px;margin:0 auto 20px;opacity:.9}
-.indexcard{position:relative}
-.iris-card{position:absolute;right:18px;bottom:14px;width:20px;color:var(--bordeaux);opacity:.6}
-@media (min-width:900px){.iris-dusk{width:32px}}
+.iris-dusk{width:32px;margin:0 auto 18px}
+@media (min-width:900px){.iris-dusk{width:40px}}

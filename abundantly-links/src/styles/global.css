@@ -193,6 +193,7 @@ a:hover .arrow,button:hover .arrow{transform:translateX(4px)}
   box-shadow:0 0 140px 40px rgba(242,183,154,calc(.55 - var(--n)*.35));filter:saturate(calc(1 + var(--n)*.4))}
 .dusk .horizon{position:absolute;left:0;right:0;top:64%;bottom:0;background:linear-gradient(180deg,rgba(42,13,18,calc(var(--n)*.6)),rgba(42,13,18,calc(.4 + var(--n)*.6)));backdrop-filter:blur(2px);border-top:1px solid rgba(234,219,200,.25)}
 .dusk .lines{position:relative;z-index:2;padding:0 var(--gutter);color:color-mix(in srgb,var(--ink) calc((1 - var(--n))*100%),var(--parchment))}
+.dusk .iris-link{display:block;width:22px;height:36px;margin:0 auto 14px}
 .dusk .lines p{font-family:var(--label);font-size:11px;letter-spacing:.3em;text-transform:uppercase;opacity:.8}
 .dusk .lines h2{font-family:var(--display);font-style:italic;font-size:clamp(36px,6.4vw,76px);line-height:1.05;margin:18px auto;max-width:12em}
 .dusk .lines a{font-family:var(--label);font-size:11px;letter-spacing:.24em;text-transform:uppercase;text-decoration:none;display:inline-flex;gap:.6em;align-items:center}
@@ -235,10 +236,11 @@ a:hover .arrow,button:hover .arrow{transform:translateX(4px)}
 @media(min-width:720px){.catalog{grid-template-columns:1fr 1fr}.catalog .drawer:last-child{grid-column:1/-1}}
 .drawer{position:relative;perspective:900px}
 .drawer button.front{position:relative;z-index:2;width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;text-align:left;cursor:pointer;
-  padding:20px 20px;border:0;border-radius:4px;color:var(--parchment);
+  padding:46px 20px 20px;border:0;border-radius:4px;color:var(--parchment);
   background:linear-gradient(180deg,#6a2330,#4b1821);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -2px 0 rgba(0,0,0,.35),0 10px 20px -12px #000;
   transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
 .drawer.open button.front,.drawer button.front:hover{transform:translateZ(40px) translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 26px 40px -18px #000}
+.drawer .iris{position:absolute;top:11px;left:50%;width:16px;height:26px;margin:0 0 0 -8px;max-width:none;pointer-events:none}
 .holder{min-width:44px;height:30px;display:grid;place-items:center;padding:0 8px;border-radius:3px;background:linear-gradient(180deg,#d8b98a,#9c7a4c);color:#2a1a0e;font-family:var(--academia);font-weight:500;font-size:16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
 .drawer .nm{font-family:var(--academia);font-size:clamp(22px,2.8vw,28px);line-height:1.1}
 .drawer .nm small{display:block;font-family:var(--label);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#cfae7e;margin-top:4px}

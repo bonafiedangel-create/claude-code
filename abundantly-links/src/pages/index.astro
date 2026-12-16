@@ -403,6 +403,7 @@ const ext = (u: string) => /^https?:/.test(u);
       <canvas id="sparks" aria-hidden="true"></canvas>
       <div class="horizon" aria-hidden="true"></div>
       <div class="lines">
+        <img class="iris-link" src="/brand/mh/mh-emblem-l-iris-bordeaux-transparent.svg" alt="L'Iris" width="22" height="36" />
         <p>Behind Abundantly</p>
         <h2>Every page has an author.</h2>
         <a href="#founder">
@@ -481,6 +482,7 @@ const ext = (u: string) => /^https?:/.test(u);
             {house.map((h, i) => (
               <div class={`drawer ${i === 0 ? 'open' : ''}`}>
                 <button class="front" type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`slip${i}`}>
+                  <img class="iris" src="/brand/mh/mh-emblem-l-iris-laiton-transparent.svg" alt="" width="16" height="26" aria-hidden="true" />
                   <span class="holder">{h.data.numeral}</span>
                   <span class="nm">
                     {h.data.name}

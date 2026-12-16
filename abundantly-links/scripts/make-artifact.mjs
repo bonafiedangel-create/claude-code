@@ -21,6 +21,8 @@ let css = [...head.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]
 css = css.replace(/,\s*url\([^)]*\.woff\)\s*format\(["']woff["']\)/g, '').replace(/url\((\/_astro\/[^)]+\.woff2)\)/g, (_, p) => `url(${dataUri(p)})`);
 // images: one embedded file per portrait, logos embedded
 body = body.replace(/<source[^>]*>/g, '');
+// product photos: keep the single src, drop the responsive candidates
+body = body.replace(/<img\b[^>]*>/g, (t) => t.replace(/\s(?:srcset|sizes)="[^"]*"/g, ''));
 body = body.replace(/(src|href)="(\/(?:_astro|brand)\/[^"]+\.(?:webp|jpg|png|svg))"/g, (_, a, p) => `${a}="${dataUri(p)}"`);
 // the welcome voice, embedded
 // the preview carries a 75-second excerpt of the music so the page stays light; the live site plays the whole track

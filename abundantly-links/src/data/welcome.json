@@ -1,9 +1,9 @@
 {
-  "line": "Hi, I'm Mari. Welcome to Abundantly. No panic, no perfection. Just what's worth your time this week.",
+  "line": "Welcome to Abundantly. No panic, no perfection. Just what's worth your time this week.",
   "words": [
-    ["Hi,", 0], ["I'm", 0.72], ["Mari.", 0.88], ["Welcome", 1.96], ["to", 2.24], ["Abundantly.", 2.48],
-    ["No", 3.68], ["panic,", 3.92], ["no", 4.64], ["perfection.", 4.8],
-    ["Just", 5.92], ["what's", 6.16], ["worth", 6.4], ["your", 6.64], ["time", 6.8], ["this", 7.16], ["week.", 7.44]
+    ["Welcome", 0.12], ["to", 0.4], ["Abundantly.", 0.64],
+    ["No", 2.04], ["panic,", 2.28], ["no", 3.0], ["perfection.", 3.16],
+    ["Just", 4.28], ["what's", 4.52], ["worth", 4.76], ["your", 5.0], ["time", 5.16], ["this", 5.52], ["week.", 5.8]
   ],
   "evening": "Bonsoir. I'm Marilène. The work behind the page begins here."
 }

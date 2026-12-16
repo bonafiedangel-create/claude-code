@@ -32,6 +32,9 @@ const {
 const has = (f: string) => existsSync(join(process.cwd(), 'public', f));
 const ogImage = has('brand/share-card.jpg') ? '/brand/share-card.jpg' : heroOg.src;
 const site = Astro.site?.toString().replace(/\/$/, '') ?? '';
+// Ownership notice, written into the page source (a comment and meta tags) where visitors do not see it.
+const contact = settings.partnershipsEmail;
+const notice = `Property of Marilène Hodge. Do not copy. All text, photographs, design, music and code on this site belong to Marilène Hodge.${contact ? ` Permissions: ${contact}` : ''}`;
 const year = new Date().getFullYear();
 
 const sameAsAbundantly = settings.abundantlySocials.map((s) => s.url).filter((u) => u.startsWith('http'));
@@ -68,7 +71,11 @@ const ld = [
     <meta name="robots" content={noindex ? 'noindex, nofollow, noai, noimageai' : 'index, follow, noai, noimageai'} />
     <meta name="tdm-reservation" content="1" />
     <meta name="tdm-policy" content={site + '/terms'} />
-    <meta name="copyright" content={`© ${year} Marilène Hodge / Abundantly. All rights reserved.`} />
+    <Fragment set:html={`<!-- ${notice} -->`} />
+    <meta name="copyright" content={`© ${year} Marilène Hodge / Abundantly. Property of Marilène Hodge. Do not copy. All rights reserved.`} />
+    <meta name="owner" content="Marilène Hodge" />
+    <meta name="rights" content={notice} />
+    {contact && <meta name="reply-to" content={contact} />}
     <meta name="designer" content="Marilène &amp; Co." />
     <meta name="theme-color" content="#F7EEE5" />
     <meta name="format-detection" content="telephone=no" />

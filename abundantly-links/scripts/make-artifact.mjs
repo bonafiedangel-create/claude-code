@@ -46,7 +46,8 @@ const pre = `<script>
 document.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();var f=e.target,n=f.querySelector('#formNote,.mk-note');if(n){n.className=n.id?'ok':'mk-note';n.textContent=f.id==='signupForm'?'Preview only. On the live site this adds the email to The Weekly Signal.':'Preview only. On the live site this emails the request to her office.'}},true);})();
 </script>`;
 if (/\/_astro\/|"\/brand\//.test(body + css)) throw new Error('unresolved asset reference');
-const page = `<title>Abundantly Link in Bio</title>
+const rights = (head.match(/<meta name="rights" content="([^"]*)"/) || [])[1];
+const page = `${rights ? `<!-- ${rights} -->\n` : ''}<title>Abundantly Link in Bio</title>
 <meta name="claude:search" content="The link-in-bio page for Abundantly by Mari. One scroll runs from a morning section with newsletter signup, links and tested product picks, through a sunset, to an evening section about Marilène Hodge with her ventures, services and a media kit request. A scrolling landing page preview with a 3D product card and a card catalog.">
 <style>${css}</style>
 ${pre}

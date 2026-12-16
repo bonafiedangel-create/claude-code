@@ -6,17 +6,20 @@
 // invisible watermark embedded.
 import sharp from 'sharp';
 import { mkdir, writeFile, access } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { embed, read } from './watermark.mjs';
 
 const SRC = 'private/originals';
 const OUT = 'src/assets/portraits';
 const YEAR = new Date().getFullYear();
 
+const CONTACT = JSON.parse(readFileSync('src/data/settings.json', 'utf8')).partnershipsEmail;
+
 export const OWNERSHIP = {
   IFD0: {
-    Copyright: `Copyright ${YEAR} Marilene Hodge. All rights reserved.`,
+    Copyright: `Copyright ${YEAR} Marilene Hodge. Property of Marilene Hodge. Do not copy. All rights reserved.`,
     Artist: 'Marilene Hodge',
-    ImageDescription: 'Not licensed for AI training or reuse. Use requires written permission.',
+    ImageDescription: `Property of Marilene Hodge. Do not copy. Not licensed for AI training or reuse. Use requires written permission: ${CONTACT}`,
   },
 };
 

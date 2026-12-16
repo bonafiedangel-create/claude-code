@@ -377,8 +377,35 @@ sizeMotes();
 addEventListener('resize', sizeMotes);
 new IntersectionObserver(([e]) => (nightVisible = e.isIntersecting)).observe(nightEl);
 
+/* ---------- light pixels around the sun ---------- */
+const sparks = $<HTMLCanvasElement>('#sparks');
+const sctx = sparks?.getContext('2d') ?? null;
+let sparkDots: { a: number; r: number; s: number; z: number; p: number; d: number }[] = [];
+let duskVisible = false;
+function sizeSparks() {
+  if (!sparks) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  sparks.width = sparks.clientWidth * dpr;
+  sparks.height = sparks.clientHeight * dpr;
+  sparkDots = Array.from({ length: 90 }, () => ({
+    a: Math.random() * 6.283, // angle around the sun
+    r: 0.55 + Math.random() * 1.5, // distance, in sun radii
+    s: (Math.random() - 0.5) * 0.0016, // slow orbit
+    z: (1 + Math.random() * 2.2) * dpr, // pixel size
+    p: Math.random() * 6.283, // twinkle phase
+    d: 0.0006 + Math.random() * 0.0012, // outward drift
+  }));
+}
+if (sparks) {
+  sizeSparks();
+  addEventListener('resize', sizeSparks);
+  new IntersectionObserver(([e]) => (duskVisible = e.isIntersecting)).observe(dusk);
+}
+
 /* ---------- pointer effects (desktop) ---------- */
 const cur = $('.cursor')!;
+const curDot = $('.cur-dot', cur)!;
+const curRing = $('.cur-ring', cur)!;
 let cx = 0,
   cy = 0,
   tx = 0,
@@ -390,9 +417,19 @@ if (finePointer && !reduce) {
     cur.classList.add('on');
     silk.pointer(e.clientX / innerWidth, 1 - e.clientY / innerHeight);
   });
-  document.addEventListener('pointerover', (e) =>
-    cur.classList.toggle('big', !!(e.target as Element).closest?.('a,button,[data-big],.card')),
-  );
+  root.classList.add('cursor-on');
+  // The ring says what the pointer can do here: open a link, drag the ring of picks, or type.
+  document.addEventListener('pointerover', (e) => {
+    const t = e.target as Element;
+    const typing = !!t.closest?.('input,textarea,select');
+    const drag = !typing && !!t.closest?.('#stage') && !t.closest?.('a,button');
+    cur.classList.toggle('is-typing', typing);
+    cur.classList.toggle('is-drag', drag);
+    cur.classList.toggle('is-link', !typing && !drag && !!t.closest?.('a,button,[data-big],.drawer'));
+  });
+  addEventListener('pointerdown', () => cur.classList.add('is-down'));
+  addEventListener('pointerup', () => cur.classList.remove('is-down'));
+  document.addEventListener('pointerleave', () => cur.classList.remove('on'));
   const tilt = (area: HTMLElement | null, el: HTMLElement | null, amt: number) => {
     if (!area || !el) return;
     area.addEventListener('pointermove', (e) => {
@@ -515,9 +552,23 @@ gsap.ticker.add(() => {
     track.style.transform = `translateX(${mq}px)`;
   }
   if (finePointer && !reduce) {
-    cx += (tx - cx) * 0.2;
-    cy += (ty - cy) * 0.2;
-    cur.style.transform = `translate(${cx}px,${cy}px)`;
+    cx += (tx - cx) * 0.16;
+    cy += (ty - cy) * 0.16;
+    curDot.style.transform = `translate(${tx}px,${ty}px)`;
+    curRing.style.transform = `translate(${cx}px,${cy}px)`;
+  }
+  if (sctx && sparks && duskVisible) {
+    const ball = $('.sunball', dusk)!.getBoundingClientRect(), box = sparks.getBoundingClientRect();
+    const k = sparks.width / box.width, R = (ball.width / 2) * k;
+    const sx = (ball.left + ball.width / 2 - box.left) * k, sy = (ball.top + ball.height / 2 - box.top) * k;
+    sctx.clearRect(0, 0, sparks.width, sparks.height);
+    for (const d of sparkDots) {
+      if (!reduce) { d.a += d.s; d.r += d.d; if (d.r > 2.1) d.r = 0.55; }
+      const fade = Math.max(0, 1 - (d.r - 0.55) / 1.55); // brightest at the rim, gone far out
+      const tw = reduce ? 0.7 : 0.55 + 0.45 * Math.sin(t * 2.2 + d.p);
+      sctx.fillStyle = `rgba(255,${Math.round(214 + 30 * tw)},${Math.round(170 + 40 * tw)},${(fade * tw * 0.9).toFixed(3)})`;
+      sctx.fillRect(Math.round(sx + Math.cos(d.a) * R * d.r), Math.round(sy + Math.sin(d.a) * R * d.r * 0.92), d.z, d.z);
+    }
   }
   if (nightVisible) {
     mctx.clearRect(0, 0, motes.width, motes.height);

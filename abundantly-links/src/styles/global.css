@@ -417,3 +417,43 @@ footer .foot-mark{flex-direction:column;gap:14px;margin-top:18px;padding-top:34p
 footer nav{justify-content:center}
 /* the new founder portrait is pre-cropped to the frame */
 .frame img{object-position:50% 30%}
+
+/* --- the pointer: a dot that points, a ring that explains --- */
+.cursor{position:fixed;inset:0 auto auto 0;width:0;height:0;margin:0;background:none;mix-blend-mode:normal;opacity:0;transition:opacity .3s;z-index:90;pointer-events:none}
+.cursor.on{opacity:1}
+.cursor.big{width:0;height:0;margin:0;background:none}
+.cur-dot,.cur-ring{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;will-change:transform}
+.cur-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:color-mix(in srgb,var(--terracotta) calc((1 - var(--n))*100%),var(--candle));transition:opacity .25s,scale .25s}
+.cur-ring{width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid color-mix(in srgb,var(--terracotta) calc((1 - var(--n))*100%),var(--candle));display:grid;place-items:center;
+  transition:width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),margin .35s cubic-bezier(.2,.8,.2,1),background .3s,opacity .25s}
+.cur-ring i{font:500 9px/1 var(--label);letter-spacing:.2em;text-transform:uppercase;font-style:normal;color:var(--ivory);opacity:0;transition:opacity .2s}
+.is-link .cur-ring{width:54px;height:54px;margin:-27px 0 0 -27px;background:color-mix(in srgb,rgba(156,94,63,.14) calc((1 - var(--n))*100%),rgba(242,196,141,.16))}
+.is-link .cur-dot{scale:.01}
+.is-drag .cur-ring{width:72px;height:72px;margin:-36px 0 0 -36px;background:var(--terracotta);border-color:var(--terracotta)}
+.is-drag .cur-ring i{opacity:1}
+.is-drag .cur-dot{opacity:0}
+.is-down .cur-ring{width:26px;height:26px;margin:-13px 0 0 -13px}
+.is-drag.is-down .cur-ring{width:62px;height:62px;margin:-31px 0 0 -31px}
+.is-typing .cur-ring,.is-typing .cur-dot{opacity:0}
+html.cursor-on,html.cursor-on a,html.cursor-on button,html.cursor-on .stage,html.cursor-on .drawer .front{cursor:none}
+html.cursor-on input,html.cursor-on textarea{cursor:text}
+html.cursor-on select{cursor:default}
+.night-cursor .cursor{background:none;mix-blend-mode:normal}
+
+/* --- the sun: a breathing glow, and light that leaves it in small pixels --- */
+.loader .sun{position:relative;animation:rise 1.4s cubic-bezier(.2,.8,.2,1) both,sunglow 2.4s ease-in-out .6s infinite}
+@keyframes sunglow{0%,100%{box-shadow:0 0 80px 20px rgba(244,217,198,.9)}50%{box-shadow:0 0 120px 44px rgba(244,200,170,.95)}}
+.loader .sun i{position:absolute;left:50%;top:50%;width:3px;height:3px;background:#F6C9A6;opacity:0;animation:pixel 2.2s ease-out infinite}
+.loader .sun i:nth-child(1){--dx:-84px;--dy:-58px;animation-delay:.2s}
+.loader .sun i:nth-child(2){--dx:78px;--dy:-70px;animation-delay:.6s;width:2px;height:2px}
+.loader .sun i:nth-child(3){--dx:104px;--dy:8px;animation-delay:1s}
+.loader .sun i:nth-child(4){--dx:-108px;--dy:14px;animation-delay:.4s;width:2px;height:2px}
+.loader .sun i:nth-child(5){--dx:-58px;--dy:-98px;animation-delay:1.3s;width:4px;height:4px}
+.loader .sun i:nth-child(6){--dx:40px;--dy:-108px;animation-delay:.9s}
+.loader .sun i:nth-child(7){--dx:-90px;--dy:62px;animation-delay:1.6s;width:2px;height:2px}
+.loader .sun i:nth-child(8){--dx:92px;--dy:56px;animation-delay:.1s}
+@keyframes pixel{0%{transform:translate(0,0);opacity:0}25%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+#sparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.dusk .sunball{animation:sunbreath 5s ease-in-out infinite}
+@keyframes sunbreath{50%{filter:saturate(calc(1 + var(--n)*.4)) brightness(1.07)}}
+@media (prefers-reduced-motion:reduce){.loader .sun i{display:none}}

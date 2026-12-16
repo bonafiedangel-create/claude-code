@@ -11,7 +11,8 @@
     "watermark:check": "node scripts/read-watermark.mjs",
     "format": "prettier --write .",
     "monogram": "node scripts/make-monogram.mjs",
-    "artifact": "node scripts/make-artifact.mjs"
+    "artifact": "node scripts/make-artifact.mjs",
+    "emblems": "node scripts/make-emblems.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",

@@ -24,6 +24,8 @@ body = body.replace(/<source[^>]*>/g, '');
 // product photos: keep the single src, drop the responsive candidates
 body = body.replace(/<img\b[^>]*>/g, (t) => t.replace(/\s(?:srcset|sizes)="[^"]*"/g, ''));
 body = body.replace(/(src|href)="(\/(?:_astro|brand)\/[^"]+\.(?:webp|jpg|png|svg))"/g, (_, a, p) => `${a}="${dataUri(p)}"`);
+// the iris signature is a mask referenced from inline styles
+body = body.replace(/url\((\/_astro\/[^)]+\.png)\)/g, (_, p) => `url(${dataUri(p)})`);
 // the welcome voice, embedded
 // the preview carries a 75-second excerpt of the music so the page stays light; the live site plays the whole track
 const audioUri = (attr, p) => {

@@ -4,6 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { initSilk } from './silk';
+import { initInkSun } from './inksun';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -377,30 +378,11 @@ sizeMotes();
 addEventListener('resize', sizeMotes);
 new IntersectionObserver(([e]) => (nightVisible = e.isIntersecting)).observe(nightEl);
 
-/* ---------- light pixels around the sun ---------- */
+/* ---------- the sun, in ink of light ---------- */
 const sparks = $<HTMLCanvasElement>('#sparks');
-const sctx = sparks?.getContext('2d') ?? null;
-let sparkDots: { a: number; r: number; s: number; z: number; p: number; d: number }[] = [];
 let duskVisible = false;
-function sizeSparks() {
-  if (!sparks) return;
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  sparks.width = sparks.clientWidth * dpr;
-  sparks.height = sparks.clientHeight * dpr;
-  sparkDots = Array.from({ length: 90 }, () => ({
-    a: Math.random() * 6.283, // angle around the sun
-    r: 0.55 + Math.random() * 1.5, // distance, in sun radii
-    s: (Math.random() - 0.5) * 0.0016, // slow orbit
-    z: (1 + Math.random() * 2.2) * dpr, // pixel size
-    p: Math.random() * 6.283, // twinkle phase
-    d: 0.0006 + Math.random() * 0.0012, // outward drift
-  }));
-}
-if (sparks) {
-  sizeSparks();
-  addEventListener('resize', sizeSparks);
-  new IntersectionObserver(([e]) => (duskVisible = e.isIntersecting)).observe(dusk);
-}
+const inkSun = sparks && !reduce ? initInkSun(sparks, dusk, $('.sunball', dusk)!) : null;
+if (inkSun) new IntersectionObserver(([e]) => (duskVisible = e.isIntersecting)).observe(dusk);
 
 /* ---------- pointer effects (desktop) ---------- */
 const cur = $('.cursor')!;
@@ -557,19 +539,7 @@ gsap.ticker.add(() => {
     curDot.style.transform = `translate(${tx}px,${ty}px)`;
     curRing.style.transform = `translate(${cx}px,${cy}px)`;
   }
-  if (sctx && sparks && duskVisible) {
-    const ball = $('.sunball', dusk)!.getBoundingClientRect(), box = sparks.getBoundingClientRect();
-    const k = sparks.width / box.width, R = (ball.width / 2) * k;
-    const sx = (ball.left + ball.width / 2 - box.left) * k, sy = (ball.top + ball.height / 2 - box.top) * k;
-    sctx.clearRect(0, 0, sparks.width, sparks.height);
-    for (const d of sparkDots) {
-      if (!reduce) { d.a += d.s; d.r += d.d; if (d.r > 2.1) d.r = 0.55; }
-      const fade = Math.max(0, 1 - (d.r - 0.55) / 1.55); // brightest at the rim, gone far out
-      const tw = reduce ? 0.7 : 0.55 + 0.45 * Math.sin(t * 2.2 + d.p);
-      sctx.fillStyle = `rgba(255,${Math.round(214 + 30 * tw)},${Math.round(170 + 40 * tw)},${(fade * tw * 0.9).toFixed(3)})`;
-      sctx.fillRect(Math.round(sx + Math.cos(d.a) * R * d.r), Math.round(sy + Math.sin(d.a) * R * d.r * 0.92), d.z, d.z);
-    }
-  }
+  if (inkSun && duskVisible) inkSun.draw(t, night);
   if (nightVisible) {
     mctx.clearRect(0, 0, motes.width, motes.height);
     for (const d of dots) {

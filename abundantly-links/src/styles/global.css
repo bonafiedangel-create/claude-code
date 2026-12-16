@@ -457,3 +457,8 @@ html.cursor-on select{cursor:default}
 .dusk .sunball{animation:sunbreath 5s ease-in-out infinite}
 @keyframes sunbreath{50%{filter:saturate(calc(1 + var(--n)*.4)) brightness(1.07)}}
 @media (prefers-reduced-motion:reduce){.loader .sun i{display:none}}
+
+/* the ink sun sits over the sun's disc and sets behind the horizon with it */
+#sparks{z-index:auto}
+.dusk .sunball{box-shadow:0 0 120px 30px rgba(242,183,154,calc(.5 - var(--n)*.3))}
+.frame img{object-position:50% 12%}

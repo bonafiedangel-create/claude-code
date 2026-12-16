@@ -217,8 +217,8 @@ const ext = (u: string) => /^https?:/.test(u);
                             loading="lazy"
                             draggable="false"
                           />
-                        ) : d.sample ? (
-                          <Fragment set:html={art(d.category)} />
+                        ) : d.sample || d.symbol ? (
+                          <Fragment set:html={art(d.category, d.symbol)} />
                         ) : (
                           <span class="plate-art"><i>{d.brand}</i><small>Photograph to follow</small></span>
                         )}

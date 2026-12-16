@@ -32,6 +32,11 @@ export default config({
           publicPath: '../../assets/picks/',
           description: 'A real, natural-light photo. Square or portrait works best.',
         }),
+        symbol: fields.select({
+          label: 'Symbol (shown until a photo is uploaded)',
+          options: [{ label: 'None: show the brand name', value: '' }, ...['band', 'bottle', 'jar', 'candle', 'mask', 'book', 'fold', 'cup', 'stone'].map((v) => ({ label: v, value: v }))],
+          defaultValue: '',
+        }),
         imageAlt: fields.text({ label: 'Photo description (for screen readers)' }),
         affiliateUrl: fields.url({ label: 'Affiliate link', validation: { isRequired: true } }),
         offer: fields.text({ label: 'Offer line (optional)', description: 'e.g. "20% off with code". Never a price.' }),

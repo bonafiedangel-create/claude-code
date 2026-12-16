@@ -394,3 +394,15 @@ html.js.first-visit .loader{display:grid}
 .info .row .offer:empty{display:none}
 .plate-art{padding-top:52px}
 .plate-art i{font-size:34px}
+
+/* --- refinements, Dec 16 --- */
+/* header: a soft tinted veil so scrolling text never collides with the logo */
+.bar::before{background:linear-gradient(color-mix(in srgb,rgba(247,238,229,.82) calc((1 - var(--n))*100%),rgba(42,13,18,.86)) 55%,transparent)}
+.bar .logo,.bar .logo img{width:164px;height:46px}
+@media(max-width:420px){.bar{padding-top:10px;padding-bottom:10px}.bar .logo,.bar .logo img{width:156px;height:44px}}
+/* phone hero: the headline and the first button share the first screen with the portrait */
+@media(max-width:899px){.hero{padding-top:84px}.portrait-stage{width:min(60vw,300px)}.hero .wrap{gap:30px}.hero h1{margin:14px 0 16px}}
+/* ledger labels never run to three lines */
+@media(max-width:520px){.ledger span{letter-spacing:.1em;font-size:9.5px;display:block;line-height:1.35}.ledger b{font-size:28px}.ledger div{padding-right:6px}.ledger div+div{padding-left:10px}}
+.ledger span{margin-top:.7em}
+.ledger b{font-size:clamp(28px,4vw,42px)}

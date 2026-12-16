@@ -15,9 +15,12 @@ const glows = ['#EFD9CC', '#F4D9C6', '#F3D1C9', '#F6E1C2', '#EFD3C4', '#E9D6C6',
 
 export const glowFor = (i: number) => glows[i % glows.length];
 
-export function art(category: string) {
-  const type = pickArt[category] ?? 'jar';
-  const sh = `<ellipse cx="100" cy="196" rx="54" ry="7" fill="rgba(90,40,25,.18)"/>`;
+export const SYMBOLS = ['band', 'bottle', 'jar', 'candle', 'mask', 'book', 'fold', 'cup', 'stone'] as const;
+
+/** A drawn symbol for a pick: the chosen one, else one that suits the category. */
+export function art(category: string, symbol?: string) {
+  const type = symbol || (pickArt[category] ?? 'jar');
+  const sh = `<ellipse cx="100" cy="${type === 'band' ? 188 : 196}" rx="54" ry="7" fill="rgba(90,40,25,.18)"/>`;
   const g = `<defs><linearGradient id="gA" x1="0" x2="1"><stop offset="0" stop-color="#C98F78"/><stop offset=".45" stop-color="#E7B9A4"/><stop offset="1" stop-color="#9C5E3F"/></linearGradient>
     <linearGradient id="gB" x1="0" x2="1"><stop offset="0" stop-color="#E9DCCF"/><stop offset=".5" stop-color="#FFFCF9"/><stop offset="1" stop-color="#CDBBA9"/></linearGradient>
     <linearGradient id="gC" x1="0" x2="1"><stop offset="0" stop-color="#3a3330"/><stop offset=".5" stop-color="#6b605a"/><stop offset="1" stop-color="#2a2522"/></linearGradient></defs>`;
@@ -29,7 +32,7 @@ export function art(category: string) {
     book: `<rect x="56" y="64" width="92" height="126" rx="4" fill="url(#gA)"/><rect x="56" y="64" width="12" height="126" fill="rgba(0,0,0,.12)"/><rect x="146" y="68" width="6" height="118" fill="#FFFCF9"/><path d="M122 64v52l8-7 8 7V64z" fill="#7a2a2a"/>`,
     fold: `<rect x="46" y="150" width="112" height="40" rx="10" fill="url(#gB)"/><rect x="50" y="116" width="104" height="38" rx="10" fill="url(#gA)"/><rect x="54" y="84" width="96" height="36" rx="10" fill="#EBD8CB"/>`,
     cup: `<path d="M58 120h84l-8 58a14 14 0 0 1-14 12H80a14 14 0 0 1-14-12z" fill="url(#gB)"/><path d="M142 132c22 0 22 30 0 30" fill="none" stroke="#DCCFC2" stroke-width="8"/><ellipse cx="100" cy="120" rx="42" ry="8" fill="#8C9A62"/>`,
-    band: `<path d="M44 150c0-60 25-92 56-92s56 32 56 92" fill="none" stroke="url(#gC)" stroke-width="16" stroke-linecap="round"/><rect x="34" y="138" width="22" height="34" rx="9" fill="url(#gC)"/><rect x="144" y="138" width="22" height="34" rx="9" fill="url(#gC)"/>`,
+    band: `<g transform="translate(100 112) scale(1.5) translate(-100 -122)"><g fill="none" stroke-linecap="round"><path d="M38 122A62 30 0 0 1 78.8 93.8" stroke="url(#gC)" stroke-width="6" opacity=".5"/><path d="M162 122A62 30 0 0 0 121.2 93.8" stroke="url(#gC)" stroke-width="6" opacity=".5"/><path d="M38 122A62 30 0 0 0 162 122" stroke="url(#gC)" stroke-width="13"/><path d="M62 141A62 30 0 0 0 138 141" stroke="#FFFCF9" stroke-width="1.6" opacity=".45"/></g><circle cx="38" cy="122" r="9" fill="url(#gC)"/><circle cx="162" cy="122" r="9" fill="url(#gC)"/><circle cx="82" cy="150.500" r="3.2" fill="url(#gA)"/><circle cx="118" cy="150.500" r="3.2" fill="url(#gA)"/></g>`,
     stone: `<path d="M100 74c34 0 58 20 58 52s-24 64-58 64-58-32-58-64 24-52 58-52z" fill="url(#gA)" opacity=".92"/><path d="M84 92c-14 8-18 22-16 34" stroke="#FFFCF9" stroke-width="5" stroke-linecap="round" opacity=".6"/>`,
   };
   return `<svg viewBox="0 0 200 220" aria-hidden="true">${g}${sh}${m[type]}</svg>`;

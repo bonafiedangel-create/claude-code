@@ -25,6 +25,7 @@ const picks = defineCollection({
         .or(z.literal(''))
         .transform((v) => v || undefined),
       image: image().optional().nullable(),
+      symbol: z.enum(['', 'band', 'bottle', 'jar', 'candle', 'mask', 'book', 'fold', 'cup', 'stone']).optional().default(''),
       imageAlt: z.string().optional().default(''),
       affiliateUrl: z.url().or(z.literal('#')),
       note: voice("Tester's note", { max: 140, pick: true }),

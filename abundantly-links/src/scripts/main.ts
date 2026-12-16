@@ -187,7 +187,8 @@ function place() {
     const a = ((i * step() + angle) * Math.PI) / 180,
       f = (Math.cos(a) + 1) / 2;
     c.style.transform = `rotateY(${i * step()}deg) translateZ(${R}px)`;
-    c.style.opacity = (0.25 + 0.75 * f).toFixed(3);
+    // cards turned away fade out fully, so no mirrored text shows through the ring
+    c.style.opacity = Math.max(0, Math.min(1, (f - 0.28) * 1.6)).toFixed(3);
     c.style.filter = `saturate(${0.6 + 0.4 * f}) brightness(${0.9 + 0.1 * f})`;
     c.style.zIndex = String(Math.round(f * 100));
     c.style.pointerEvents = f > 0.55 ? 'auto' : 'none';

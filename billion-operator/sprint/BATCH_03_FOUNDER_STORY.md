@@ -1,5 +1,5 @@
 # Batch 03 — Founder Story pitches (scheduled: Wed 2026-12-16, 8:00 AM ET, from mari@abundantlymari.com)
-Status: READY, NOT SENT. Higher bar than batch 02: a story with real stakes, and an address the founder reads (4 of 5 are named-person addresses).
+Status: 4 of 5 SENT 2026-12-16 08:01 ET (2, 3, 4, 5; all confirmed in Titan Sent). HELD, not sent: 1 Altadena Candle Company (bereavement content, awaiting owner review). Higher bar than batch 02: a story with real stakes, and an address the founder reads (4 of 5 are named-person addresses).
 Facts taken from each brand's own site as loaded 2026-12-13 (about 330 sites checked). No prior contact found in Titan, Gmail or Notion on 2026-12-13.
 READ BEFORE SENDING: no. 1 mentions her husband's death and the loss of her home, in her own site's words. Owner should confirm she is comfortable sending it.
 Soapwalla: sent to the current shared inbox. A named address exists only on the older soapwallakitchen.com domain and was not confirmed to deliver.

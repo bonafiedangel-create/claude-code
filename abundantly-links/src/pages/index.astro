@@ -15,6 +15,7 @@ import founder1200 from '../assets/portraits/founder-1200.webp';
 import founderJpg from '../assets/portraits/founder-800.jpg';
 import lqip from '../assets/portraits/lqip.json';
 import welcome from '../data/welcome.json';
+import irisMask from '../assets/brand/mh-emblem-l-iris.svg?url';
 
 const has = (f: string) => existsSync(join(process.cwd(), 'public', f));
 // The welcome voice: shown only when the recording exists. Word timings are optional (a new recording can ship without them).
@@ -403,6 +404,7 @@ const ext = (u: string) => /^https?:/.test(u);
       <canvas id="sparks" aria-hidden="true"></canvas>
       <div class="horizon" aria-hidden="true"></div>
       <div class="lines">
+        <span class="iris iris-dusk" style={`--iris:url(${irisMask})`} aria-hidden="true"></span>
         <p>Behind Abundantly</p>
         <h2>Every page has an author.</h2>
         <a href="#founder">
@@ -491,6 +493,7 @@ const ext = (u: string) => /^https?:/.test(u);
                 <div class="slip" id={`slip${i}`}>
                   <div>
                     <div class="indexcard">
+                      <span class="iris iris-card" style={`--iris:url(${irisMask})`} aria-hidden="true"></span>
                       <p>{h.data.text}</p>
                       <a href={h.data.url}>
                         {h.data.cta}{' '}

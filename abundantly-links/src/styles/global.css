@@ -406,3 +406,14 @@ html.js.first-visit .loader{display:grid}
 @media(max-width:520px){.ledger span{letter-spacing:.1em;font-size:9.5px;display:block;line-height:1.35}.ledger b{font-size:28px}.ledger div{padding-right:6px}.ledger div+div{padding-left:10px}}
 .ledger span{margin-top:.7em}
 .ledger b{font-size:clamp(28px,4vw,42px)}
+
+/* closing: one clear way back to the top, then the quiet credits */
+footer .wrap{flex-direction:column;align-items:center;text-align:center;gap:26px}
+footer .again{display:grid;justify-items:center;gap:14px;padding:6px 18px;color:var(--candle);letter-spacing:0;text-transform:none}
+.again-ring{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:1px solid rgba(184,148,102,.6);font-size:22px;transition:transform .5s cubic-bezier(.2,.8,.2,1),background .4s}
+.again:hover .again-ring,.again:focus-visible .again-ring{transform:translateY(-6px);background:rgba(184,148,102,.14)}
+.again-label{font-family:var(--academia);font-style:italic;font-size:26px;line-height:1}
+footer .foot-mark{flex-direction:column;gap:14px;margin-top:18px;padding-top:34px;border-top:1px solid rgba(184,148,102,.2);width:100%;line-height:1.7}
+footer nav{justify-content:center}
+/* the new founder portrait is pre-cropped to the frame */
+.frame img{object-position:50% 30%}

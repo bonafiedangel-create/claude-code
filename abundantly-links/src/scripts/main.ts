@@ -419,7 +419,7 @@ if (finePointer && !reduce) {
   });
 }
 
-/* ---------- back to morning ---------- */
+/* ---------- begin again: back to the top ---------- */
 $('#sunrise')!.onclick = () => {
   if (lenis) lenis.scrollTo(0, { duration: 2.4 });
   else scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });

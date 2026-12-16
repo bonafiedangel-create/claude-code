@@ -488,6 +488,10 @@ html.cursor-on select{cursor:default}
 .voice-line span.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.voice.is-playing .voice-bars i{animation:none}.voice-line span{transition:none}}
 
+/* the signature: who designed the site and made the music */
+footer .credit{display:grid;justify-items:center;gap:8px;margin:0}
+footer .credit em{font-family:var(--academia);font-style:italic;font-size:24px;line-height:1;letter-spacing:0;text-transform:none;color:var(--candle)}
+
 /* the round sound button: appears once sound has been started, and follows the page from morning to night */
 .sound-toggle{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:60;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;
   color:color-mix(in srgb,var(--terra-ink) calc((1 - var(--n))*100%),var(--candle));

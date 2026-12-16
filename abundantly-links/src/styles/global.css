@@ -522,3 +522,5 @@ footer .credit em{font-family:var(--academia);font-style:italic;font-size:24px;l
 .iris{display:block;aspect-ratio:695.8/1120;background:currentColor;-webkit-mask:var(--iris) center/contain no-repeat;mask:var(--iris) center/contain no-repeat}
 .iris-dusk{width:32px;margin:0 auto 18px}
 @media (min-width:900px){.iris-dusk{width:40px}}
+/* An editorial sample is disclosed on every card it applies to, as a quiet caption under the name. Sponsored keeps its pill. */
+.info .disc{font-family:var(--body);font-style:italic;font-size:12.5px;line-height:1.2;color:var(--taupe-ink);margin:-5px 0 9px}

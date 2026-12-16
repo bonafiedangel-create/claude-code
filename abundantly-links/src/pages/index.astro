@@ -265,13 +265,12 @@ const ext = (u: string) => /^https?:/.test(u);
                         )}
                         {d.sample && <span class="sample">Sample</span>}
                         <span class="verdict">{d.verdict}</span>
-                        {statusLabel[d.status] && (
-                          <span class={`pill-status ${d.status === 'editorial-sample' ? 'soft' : ''}`}>{statusLabel[d.status]}</span>
-                        )}
+                        {d.status === 'sponsored' && <span class="pill-status">{statusLabel[d.status]}</span>}
                       </div>
                       <div class="info">
                         <div class="cat">{d.category}</div>
                         <h3>{d.name}</h3>
+                        {d.status === 'editorial-sample' && <div class="disc">{statusLabel[d.status]}</div>}
                         {d.code && (
                           <div class="code">
                             Code <b>{d.code}</b>
@@ -443,12 +442,11 @@ const ext = (u: string) => /^https?:/.test(u);
             <h2 id="founderName">
               Marilène <i>Hodge</i>
             </h2>
-            <p class="line">She builds quiet, well-made brands. Each one stands on its own.</p>
+            <p class="line">Distinct brands. Single standard.</p>
             <p class="bio">
-              Raised between France, the United States and the Antilles, she began her first venture at sixteen, promoting dance and
-              modelling. A baccalauréat in philosophy and literature led to luxury fashion design and marketing in Bordeaux, and later to
-              the Inside LVMH certificate. In 2017 she opened a digital boutique for hair and accessories. Fourteen years of executive
-              leadership now stand behind every brand she runs.
+              Marilène Hodge is the founder behind an independent house of brands, from executive alignment advisory to editorial titles
+              Abundantly and Exceedingly. Grounded in fourteen years of executive and organizational leadership alongside a Bordeaux
+              background in luxury fashion and marketing, she builds each venture as a distinct world held to a single standard of craft.
             </p>
             <div class="ledger">
               <div>

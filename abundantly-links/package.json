@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "monogram": "node scripts/make-monogram.mjs",
     "artifact": "node scripts/make-artifact.mjs",
-    "emblems": "node scripts/make-emblems.mjs"
+    "emblems": "node scripts/make-emblems.mjs",
+    "emblems2": "node scripts/make-emblems-2.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",

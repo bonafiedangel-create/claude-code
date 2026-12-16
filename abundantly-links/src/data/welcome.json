@@ -1,0 +1,8 @@
+{
+  "line": "Welcome. I'm so glad you're here. This is Abundantly, where we find the signal beneath the wellness noise. Take your time.",
+  "words": [
+    ["Welcome.", 0], ["I'm", 0.92], ["so", 1.28], ["glad", 1.56], ["you're", 1.84], ["here.", 2.08],
+    ["This", 2.88], ["is", 3.28], ["Abundantly,", 3.44], ["where", 4.56], ["we", 4.72], ["find", 5.0], ["the", 5.16],
+    ["signal", 5.36], ["beneath", 5.92], ["the", 6.4], ["wellness", 6.6], ["noise.", 6.96], ["Take", 7.92], ["your", 8.08], ["time.", 8.24]
+  ]
+}

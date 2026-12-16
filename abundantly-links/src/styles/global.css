@@ -462,3 +462,28 @@ html.cursor-on select{cursor:default}
 #sparks{z-index:auto}
 .dusk .sunball{box-shadow:0 0 120px 30px rgba(242,183,154,calc(.5 - var(--n)*.3))}
 .frame img{object-position:50% 12%}
+
+/* welcome voice: a quiet play control under the hero buttons; the line appears word by word as it is spoken */
+.voice-wrap{margin-top:22px}
+.voice{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:0;border:0;background:none;cursor:pointer;font-family:var(--label);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--terra-ink)}
+.voice-dot{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;transition:background .35s,color .35s,transform .35s}
+.voice-dot svg{width:14px;height:14px;grid-area:1/1}
+.voice .v-pause,.voice.is-playing .v-play{display:none}
+.voice.is-playing .v-pause{display:block}
+.voice:hover .voice-dot,.voice.is-playing .voice-dot{background:var(--terra-ink);color:var(--ivory)}
+.voice:active .voice-dot{transform:scale(.94)}
+.voice:focus-visible{outline:2px solid var(--terra-ink);outline-offset:6px;border-radius:99px}
+.voice-bars{display:inline-flex;align-items:center;gap:3px;height:16px}
+.voice-bars i{width:2px;height:4px;border-radius:2px;background:currentColor;opacity:.5}
+.voice-bars i:nth-child(2),.voice-bars i:nth-child(4){height:9px}
+.voice-bars i:nth-child(3){height:14px}
+.voice.is-playing .voice-bars i{opacity:1;animation:voicebar .9s ease-in-out infinite}
+.voice.is-playing .voice-bars i:nth-child(2){animation-delay:-.2s}
+.voice.is-playing .voice-bars i:nth-child(3){animation-delay:-.45s}
+.voice.is-playing .voice-bars i:nth-child(4){animation-delay:-.65s}
+.voice.is-playing .voice-bars i:nth-child(5){animation-delay:-.3s}
+@keyframes voicebar{0%,100%{height:4px}50%{height:16px}}
+.voice-line{margin:12px 0 0;max-width:34ch;font-family:var(--display);font-style:italic;font-size:17px;line-height:1.45;color:var(--ink)}
+.voice-line span{opacity:.3;transition:opacity .3s}
+.voice-line span.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.voice.is-playing .voice-bars i{animation:none}.voice-line span{transition:none}}

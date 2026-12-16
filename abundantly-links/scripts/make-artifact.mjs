@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const ROOT = '.vercel/output/static';
 const out = process.argv[2];
 const html = readFileSync(`${ROOT}/index.html`, 'utf8');
-const mime = { woff2: 'font/woff2', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', svg: 'image/svg+xml' };
+const mime = { woff2: 'font/woff2', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', svg: 'image/svg+xml', mp3: 'audio/mpeg' };
 const cache = new Map();
 const dataUri = (path) => {
   if (!cache.has(path)) {
@@ -21,6 +21,8 @@ css = css.replace(/,\s*url\([^)]*\.woff\)\s*format\(["']woff["']\)/g, '').replac
 // images: one embedded file per portrait, logos embedded
 body = body.replace(/<source[^>]*>/g, '');
 body = body.replace(/(src|href)="(\/(?:_astro|brand)\/[^"]+\.(?:webp|jpg|png|svg))"/g, (_, a, p) => `${a}="${dataUri(p)}"`);
+// the welcome voice, embedded
+body = body.replace(/data-src="(\/audio\/[^"]+\.mp3)"/g, (_, p) => `data-src="${dataUri(p)}"`);
 // script: inline the bundle
 body = body.replace(/<script type="module" src="([^"]+)"><\/script>/, (_, p) => `<script type="module">${readFileSync(ROOT + p, 'utf8').replace(/<\/script/g, '<\\/script')}</script>`);
 body = body.replace(/<script[^>]*_vercel[\s\S]*?<\/script>/g, '');

@@ -32,6 +32,16 @@ The portraits are protected (resized, watermarked, ownership data written), so t
 
 Or ask Claude Code: "swap the hero portrait for this photo".
 
+## Change the welcome voice
+
+The "Hear the welcome" button plays `public/audio/welcome.mp3`. It only loads when a visitor taps it.
+
+- **Use your own recording:** record the line on your phone, save it as an MP3 named `welcome.mp3`, and replace the file in `public/audio/`.
+- **Change the words:** edit `src/data/welcome.json`. `line` is the sentence shown under the button. `words` lights each word up as it is spoken; set it to `[]` and the whole line simply appears at once.
+- **Remove it:** delete `public/audio/welcome.mp3` and the button disappears.
+
+Or ask Claude Code: "replace the welcome voice with this recording".
+
 ## See your clicks
 
 Open **links.abundantlymari.com/stats** and enter the stats password. You'll see clicks per pick, per network and per week. Page views are under Vercel › Project › Analytics.

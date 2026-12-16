@@ -14,8 +14,12 @@ import founder1600 from '../assets/portraits/founder-1600.webp';
 import founder1200 from '../assets/portraits/founder-1200.webp';
 import founderJpg from '../assets/portraits/founder-800.jpg';
 import lqip from '../assets/portraits/lqip.json';
+import welcome from '../data/welcome.json';
 
 const has = (f: string) => existsSync(join(process.cwd(), 'public', f));
+// The welcome voice: shown only when the recording exists. Word timings are optional (a new recording can ship without them).
+const hasVoice = has('audio/welcome.mp3') && !!welcome.line;
+const voiceWords = welcome.words.length ? (welcome.words as [string, number][]) : null;
 const logoDay = has('brand/olive-crest-horizontal.svg');
 const logoNight = has('brand/olive-crest-horizontal-ivory.svg');
 
@@ -92,6 +96,23 @@ const ext = (u: string) => /^https?:/.test(u);
               </span>
             </a>
           </div>
+          {
+            hasVoice && (
+              <div class="voice-wrap">
+                <button class="voice" id="voice" type="button" aria-pressed="false" data-src="/audio/welcome.mp3">
+                  <span class="voice-dot" aria-hidden="true">
+                    <svg class="v-play" viewBox="0 0 16 16"><path d="M5.5 3.6v8.8L12.4 8z" fill="currentColor" /></svg>
+                    <svg class="v-pause" viewBox="0 0 16 16"><path d="M5 3.8v8.4M11 3.8v8.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+                  </span>
+                  <span class="voice-label">Hear the welcome</span>
+                  <span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                </button>
+                <p class="voice-line" id="voiceLine" hidden>
+                  {voiceWords ? voiceWords.map(([w, t]) => <span data-t={t}>{w} </span>) : welcome.line}
+                </p>
+              </div>
+            )
+          }
           <div class="meta">
             <span id="issue">Week of {weekOf()}</span>
             <span>{settings.signalSchedule}</span>

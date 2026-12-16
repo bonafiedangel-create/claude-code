@@ -38,8 +38,14 @@ body = body.replace(/data-(src|music|evening)="(\/audio\/[^"]+\.mp3)"/g, (_, a, 
 body = body.replace(/<script type="module" src="([^"]+)"><\/script>/, (_, p) => `<script type="module">${readFileSync(ROOT + p, 'utf8').replace(/<\/script/g, '<\\/script')}</script>`);
 body = body.replace(/<script[^>]*_vercel[\s\S]*?<\/script>/g, '');
 // links that only exist on the live site
-const go = JSON.parse(readFileSync('src/content/picks/muse.json', 'utf8')).affiliateUrl;
-body = body.replaceAll('href="/go/muse"', `href="${go}" target="_blank"`).replaceAll('href="/picks"', 'href="#picks"').replace(/href="\/(privacy|terms)"/g, 'href="#"');
+body = body.replace(/href="\/go\/([a-z0-9-]+)"/g, (m, slug) => {
+  try {
+    return `href="${JSON.parse(readFileSync(`src/content/picks/${slug}.json`, 'utf8')).affiliateUrl}" target="_blank"`;
+  } catch {
+    return m;
+  }
+});
+body = body.replaceAll('href="/picks"', 'href="#picks"').replace(/href="\/(privacy|terms)"/g, 'href="#"');
 const pre = `<script>
 (function(){var d=document.documentElement;d.classList.add('js');try{if(!sessionStorage.getItem('seen')){d.classList.add('first-visit');sessionStorage.setItem('seen','1')}}catch(e){d.classList.add('first-visit')}
 // Preview: forms have nowhere to send inside an artifact, so say what the live site does.

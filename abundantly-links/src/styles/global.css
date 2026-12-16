@@ -513,3 +513,6 @@ footer .credit em{font-family:var(--academia);font-style:italic;font-size:24px;l
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transform:translateX(10px);transition:opacity .6s,transform .6s;pointer-events:none}
 .sound-caption.show{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.sound-toggle.is-on .voice-bars i{animation:none}.sound-caption{transition:none}}
+
+/* Real product photographs fill the top of the card edge to edge (drawn symbols keep the glow). */
+.art img{inset:0;width:100%;height:100%;object-fit:cover;filter:none}

@@ -1,0 +1,9 @@
+{
+  "line": "Welcome to Abundantly. No panic, no perfection. Just what's worth your time this week.",
+  "words": [
+    ["Welcome", 0.12], ["to", 0.4], ["Abundantly.", 0.64],
+    ["No", 2.04], ["panic,", 2.28], ["no", 3.0], ["perfection.", 3.16],
+    ["Just", 4.28], ["what's", 4.52], ["worth", 4.76], ["your", 5.0], ["time", 5.16], ["this", 5.52], ["week.", 5.8]
+  ],
+  "evening": "Bonsoir. I'm Marilène. The work behind the page begins here."
+}

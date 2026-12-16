@@ -32,13 +32,19 @@ The portraits are protected (resized, watermarked, ownership data written), so t
 
 Or ask Claude Code: "swap the hero portrait for this photo".
 
-## Change the welcome voice
+## Change the welcome voice and the music
 
-The "Hear the welcome" button plays `public/audio/welcome.mp3`. It only loads when a visitor taps it.
+Sound only loads when a visitor taps "Hear the welcome". Three files in `public/audio/` do the work:
 
-- **Use your own recording:** record the line on your phone, save it as an MP3 named `welcome.mp3`, and replace the file in `public/audio/`.
-- **Change the words:** edit `src/data/welcome.json`. `line` is the sentence shown under the button. `words` lights each word up as it is spoken; set it to `[]` and the whole line simply appears at once.
-- **Remove it:** delete `public/audio/welcome.mp3` and the button disappears.
+| File | What it is |
+|---|---|
+| `welcome.mp3` | The welcome line, spoken in the morning section |
+| `ambient.mp3` | The music under it, which keeps playing softly until the round sound button is tapped |
+| `evening.mp3` | The greeting spoken once as the page reaches night, only if the sound is on |
+
+- **Swap a recording or the track:** replace the file with a new MP3 of the same name.
+- **Change the words:** edit `src/data/welcome.json`. `line` is the sentence shown under the button, and `evening` is the caption shown beside the sound button. `words` lights each word up as it is spoken; set it to `[]` and the whole line simply appears at once.
+- **Remove something:** delete its file. Without `ambient.mp3` there is no music or evening greeting; without `welcome.mp3` there is no sound at all.
 
 Or ask Claude Code: "replace the welcome voice with this recording".
 

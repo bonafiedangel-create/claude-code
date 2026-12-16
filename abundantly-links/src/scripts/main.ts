@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { initSilk } from './silk';
 import { initInkSun } from './inksun';
+import { initSound } from './sound';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -101,6 +102,9 @@ if (!reduce) {
   });
 }
 
+/* ---------- sound (opt-in: nothing loads or plays until the visitor taps "Hear the welcome") ---------- */
+const sound = initSound();
+
 /* ---------- day to night ---------- */
 let night = 0;
 const dusk = $('.dusk')!;
@@ -113,6 +117,7 @@ ScrollTrigger.create({
     night = st.progress;
     root.style.setProperty('--n', night.toFixed(3));
     document.body.classList.toggle('night-cursor', night > 0.6);
+    if (night > 0.72) sound?.evening();
   },
 });
 const metaTheme = $<HTMLMetaElement>('meta[name="theme-color"]');
@@ -377,49 +382,6 @@ function sizeMotes() {
 sizeMotes();
 addEventListener('resize', sizeMotes);
 new IntersectionObserver(([e]) => (nightVisible = e.isIntersecting)).observe(nightEl);
-
-/* ---------- welcome voice (opt-in: nothing loads or plays until the visitor taps) ---------- */
-const voice = $<HTMLButtonElement>('#voice');
-if (voice) {
-  const line = $('#voiceLine')!;
-  const label = $('.voice-label', voice)!;
-  const words = $$('span[data-t]', line);
-  const idle = label.textContent!;
-  let audio: HTMLAudioElement | null = null;
-  let raf = 0;
-  const follow = () => {
-    const t = audio!.currentTime;
-    for (const w of words) w.classList.toggle('on', t >= +w.dataset.t!);
-    raf = requestAnimationFrame(follow);
-  };
-  const set = (playing: boolean, text: string) => {
-    voice.classList.toggle('is-playing', playing);
-    voice.setAttribute('aria-pressed', String(playing));
-    label.textContent = text;
-    cancelAnimationFrame(raf);
-    if (playing) follow();
-  };
-  voice.addEventListener('click', () => {
-    if (!audio) {
-      audio = new Audio(voice.dataset.src);
-      audio.addEventListener('ended', () => {
-        set(false, 'Hear it again');
-        words.forEach((w) => w.classList.add('on'));
-      });
-      audio.addEventListener('error', () => set(false, 'Sound unavailable'));
-    }
-    if (audio.paused) {
-      line.hidden = false; // the words are shown as they are spoken, so the welcome works with the sound off too
-      audio.play().then(
-        () => set(true, 'Pause'),
-        () => set(false, idle),
-      );
-    } else {
-      audio.pause();
-      set(false, 'Resume');
-    }
-  });
-}
 
 /* ---------- the sun, in ink of light ---------- */
 const sparks = $<HTMLCanvasElement>('#sparks');

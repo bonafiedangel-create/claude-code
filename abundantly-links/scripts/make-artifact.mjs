@@ -1,6 +1,7 @@
 // Packs the production build into one self-contained HTML file for the Claude artifact preview.
 //   npm run build && node scripts/make-artifact.mjs <output.html>
 import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 const ROOT = '.vercel/output/static';
 const out = process.argv[2];
 const html = readFileSync(`${ROOT}/index.html`, 'utf8');
@@ -22,7 +23,17 @@ css = css.replace(/,\s*url\([^)]*\.woff\)\s*format\(["']woff["']\)/g, '').replac
 body = body.replace(/<source[^>]*>/g, '');
 body = body.replace(/(src|href)="(\/(?:_astro|brand)\/[^"]+\.(?:webp|jpg|png|svg))"/g, (_, a, p) => `${a}="${dataUri(p)}"`);
 // the welcome voice, embedded
-body = body.replace(/data-src="(\/audio\/[^"]+\.mp3)"/g, (_, p) => `data-src="${dataUri(p)}"`);
+// the preview carries a 75-second excerpt of the music so the page stays light; the live site plays the whole track
+const audioUri = (attr, p) => {
+  if (attr !== 'music') return dataUri(p);
+  try {
+    const cut = execFileSync('ffmpeg', ['-loglevel', 'error', '-i', ROOT + p, '-t', '75', '-af', 'afade=t=out:st=71:d=4', '-ac', '2', '-b:a', '64k', '-f', 'mp3', 'pipe:1'], { maxBuffer: 1 << 26 });
+    return `data:audio/mpeg;base64,${cut.toString('base64')}`;
+  } catch {
+    return dataUri(p);
+  }
+};
+body = body.replace(/data-(src|music|evening)="(\/audio\/[^"]+\.mp3)"/g, (_, a, p) => `data-${a}="${audioUri(a, p)}"`);
 // script: inline the bundle
 body = body.replace(/<script type="module" src="([^"]+)"><\/script>/, (_, p) => `<script type="module">${readFileSync(ROOT + p, 'utf8').replace(/<\/script/g, '<\\/script')}</script>`);
 body = body.replace(/<script[^>]*_vercel[\s\S]*?<\/script>/g, '');

@@ -1,5 +1,5 @@
 # Batch 02 — Founder Story pitches (scheduled: Tue 2026-12-15, 8:00 AM ET, from mari@abundantlymari.com)
-Status: 6 of 8 SENT 2026-12-15 08:02 ET (1, 4, 5, 6, 7, 8; all confirmed in Titan Sent). HELD, not sent: 2 Adjourn Teahouse and 3 Georgia Grinders (bereavement content, awaiting owner review). Facts taken from each brand's own site as loaded 2026-12-13. No prior contact found in Titan, Gmail or Notion on 2026-12-13.
+Status: 6 of 8 SENT 2026-12-15 08:02 ET (1, 4, 5, 6, 7, 8; all confirmed in Titan Sent). 2 Adjourn Teahouse and 3 Georgia Grinders SENT 2026-12-17 17:26 ET after owner approval, with AI Test edits (invented first-person lines removed). Facts taken from each brand's own site as loaded 2026-12-13. No prior contact found in Titan, Gmail or Notion on 2026-12-13.
 Send time 8:00 AM ET set by owner on 2026-12-13.
 
 Footer on every email:
@@ -37,11 +37,11 @@ Subject: I drafted the opening of your founder story
 
 Hello LaTonia,
 
-I am Marilène Hodge, founder and editor of Abundantly, an editorial magazine for women in midlife. I write founder stories. I read Our Roots twice. There is a great deal held in very few lines.
+I am Marilène Hodge, founder and editor of Abundantly, an editorial magazine for women in midlife. I write founder stories. Our Roots holds a great deal in very few lines.
 
 I drafted an opening, using only what your site says:
 
-"LaTonia Cokely began planning a tea brand as a teenager. Life had other plans first. She spent more than 13 years as an educator. In 2014 she lost her mother to breast cancer, almost ten years after losing her father to cancer as well. Then she entered the food and beverage space, and Adjourn Teahouse took shape: hand-blended teas and a practice of rest. After six years, the studio closed its doors. In Adjourn's own words, it is simply shapeshifting."
+"LaTonia Cokely began planning a tea brand as a teenager. First she spent more than 13 years as an educator. In 2014 she lost her mother to breast cancer, almost ten years after losing her father to cancer as well. Then she entered the food and beverage space, and Adjourn Teahouse took shape: hand-blended teas and a practice of rest. After six years, the studio closed its doors. In Adjourn's own words, it is simply shapeshifting."
 
 What only you can tell is how a teacher came to make rest her work, and what shapeshifting means for what comes next. I would handle the harder parts with care, and nothing would be published without your approval.
 
@@ -67,7 +67,7 @@ I drafted an opening, using only what your site says:
 
 "Georgia Grinders was founded in 2012 in honor of Jaime Foster's grandfather and his recipe for almond butter from the 1970s. He was predisposed to heart disease, and he lived to 97. The year before the company began, Jaime's mother was diagnosed with ALS. That diagnosis became the catalyst for Jaime to leave Corporate America. Her mother died in April 2017."
 
-The About page holds the recipe. The Giving Back page holds your mother. What only you can tell is how the two met in one decision, and what you carried from each of them into the business.
+The About page tells of the recipe. The Giving Back page tells of your mother. What only you can tell is how the two met in one decision, and what you carried from each of them into the business.
 
 I offer this as a writing service: a written Q&A (no call needed), a 1,200-word founder story for your About page and press kit, three LinkedIn posts and one revision, delivered in seven days, for $750. It is yours to publish. It is separate from Abundantly's editorial, which stays independent.
 

@@ -1,6 +1,6 @@
-# Founder Story follow-up (one per founder) — DRAFT FOR LISA'S REVIEW. NOT SENT, NOT SCHEDULED.
+# Founder Story follow-up (one per founder) — APPROVED by Lisa 2026-12-18. SCHEDULED Tue 2027-01-05, 8:00 AM ET. NOT YET SENT.
 Written 2026-12-17. Sent as a reply in the same thread as the first email, so the opening is below it.
-Suggested timing: Tue 2026-01-05, 8:00 AM ET, to all 13 at once (the five-business-day mark falls in Christmas week, Dec 21 to 23).
+Timing: Tue 2027-01-05, 8:00 AM ET, to all 13 at once (the five-business-day mark falls in Christmas week, Dec 21 to 23).
 Skip anyone who has replied or written "no thanks". One follow-up only; no third email.
 Not included: Adjourn Teahouse, Georgia Grinders, Altadena Candle Company (first email sent Dec 17; their stories involve a bereavement, so no chaser unless Lisa asks).
 AI Test (checked by Claude Code, 2026-12-17): each has one detail from that founder's own story; no invented first-person lines; no em dashes. Lisa's read is still needed before sending.

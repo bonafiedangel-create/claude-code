@@ -43,7 +43,11 @@ export const links = async () => (await getCollection('links')).filter((l) => l.
 export const house = async () => (await getCollection('house')).sort(byOrder);
 export const services = async () => (await getCollection('services')).sort(byOrder);
 
-export const isAmazon = (p: Pick) => p.data.network === 'Amazon' || /amazon\.|amzn\.(to|com)/i.test(p.data.affiliateUrl);
+/** An Amazon address, including its short links. */
+export const isAmazonUrl = (u: string) => /(^|[/.])(amazon\.[a-z.]+|amzn\.(to|com)|a\.co)(\/|$)/i.test(u);
+export const isAmazon = (p: Pick) => p.data.network === 'Amazon' || isAmazonUrl(p.data.affiliateUrl);
+/** A retailer storefront in "Start here" earns commission, so its link is marked as sponsored. */
+export const isShopUrl = (u: string) => isAmazonUrl(u) || /(^|[/.])(walmart\.com|walmrt\.us)(\/|$)/i.test(u);
 
 /** Monday of the week that contains `d`, as "Nov 23, 2026". */
 export function weekOf(d = new Date()) {

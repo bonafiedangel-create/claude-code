@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
-import { settings, homePicks, links as getLinks, house as getHouse, services as getServices, isAmazon, weekOf, todayET } from '../lib/data';
+import { settings, homePicks, links as getLinks, house as getHouse, services as getServices, isAmazon, isAmazonUrl, isShopUrl, weekOf, todayET } from '../lib/data';
 import { art, glowFor } from '../lib/art';
 import hero800 from '../assets/portraits/hero-800.webp';
 import hero1600 from '../assets/portraits/hero-1600.webp';
@@ -32,7 +32,7 @@ const links = await getLinks();
 const house = await getHouse();
 const services = await getServices();
 const today = todayET();
-const amazon = picks.some(isAmazon);
+const amazon = picks.some(isAmazon) || links.some((l) => isAmazonUrl(l.data.url));
 const year = new Date().getFullYear();
 const ventures = house.length;
 const marquee = ['No perfection', 'Evidence', 'Experience', 'Economics', 'Tested and kept', 'Living well'];
@@ -184,7 +184,7 @@ const ext = (u: string) => /^https?:/.test(u);
         <ul class="links">
           {links.map((l, i) => (
             <li class="reveal">
-              <a href={l.data.url} data-big {...(ext(l.data.url) ? { rel: 'noopener' } : {})}>
+              <a href={l.data.url} data-big {...(ext(l.data.url) ? { rel: isShopUrl(l.data.url) ? 'sponsored nofollow noopener' : 'noopener' } : {})}>
                 <span class="num">{String(i + 1).padStart(2, '0')}</span>
                 <span>
                   <span class="t">

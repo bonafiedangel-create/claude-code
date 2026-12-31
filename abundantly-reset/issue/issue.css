@@ -28,8 +28,7 @@ body.page-id-2055 .ar-hero .ar-copy>:nth-child(2){animation-delay:.12s}
 body.page-id-2055 .ar-hero .ar-copy>:nth-child(3){animation-delay:.3s}
 body.page-id-2055 .ar-hero .ar-copy>:nth-child(4){animation-delay:.44s}
 @keyframes ar-rise{from{opacity:0;transform:translate3d(0,34px,0)}to{opacity:1;transform:none}}
-body.page-id-2055 .ar-hero+.wp-block-group>p:first-child,body.page-id-2055 .ar-hero+.wp-block-group>h1,body.page-id-2055 .ar-hero+.wp-block-group>.issue-cover{display:none!important}
-body.page-id-2055 main .entry-content .ar-hero+.wp-block-group>p:nth-of-type(2){font:400 clamp(27px,3.3vw,42px)/1.2 "Instrument Serif","Bodoni Moda",Georgia,serif!important;letter-spacing:-.01em;color:#111315!important;margin-top:clamp(44px,7vw,84px)!important;text-wrap:balance}
+body.page-id-2055 main .entry-content .ar-hero+.wp-block-group>p:first-child{font:400 clamp(27px,3.3vw,42px)/1.2 "Instrument Serif","Bodoni Moda",Georgia,serif!important;letter-spacing:-.01em!important;text-transform:none!important;color:#111315!important;margin-top:clamp(44px,7vw,84px)!important;text-wrap:balance}
 body.page-id-2055 .ar-bar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:99999;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#5e1b29,#e9875d 60%,#e7c98b);pointer-events:none}
 body.page-id-2055.ar-js .ar-rv{opacity:0;transform:translate3d(0,26px,0);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
 body.page-id-2055.ar-js .ar-rv.ar-in{opacity:1;transform:none}
@@ -70,3 +69,4 @@ body.page-id-2055 .ar-tri span:nth-child(2){opacity:1}
 body.page-id-2055 .ar-strip{overflow-x:auto}
 body.page-id-2055 .entry-content .wp-block-image:hover img{transform:none}
 }
+body.page-id-2055 .entry-content>.wp-block-group>.wp-block-columns:first-child{margin-top:clamp(48px,7vw,90px)!important;max-width:1000px!important}

@@ -23,6 +23,10 @@ const CHAPTERS = [
     blurb: 'A walk to the bakery with a friend is an excellent way to open the January calendar.' },
   { img: 'g17', title: 'Every Day', hash: 'every-day', alt: 'A woman in a crisp white shirt, mid-movement.',
     blurb: 'There’s a generous kind of elegance in making ordinary days more comfortable for one another.' },
+  { img: 'g28', title: 'Mind and Reflection', hash: 'mind-and-reflection', alt: 'A woman seated at a table, seen past a glass.',
+    blurb: 'Before the calendar fills, give yourself a morning to imagine what would make December 2027 a delight to look back on.' },
+  { img: 'g06', title: 'Four Quiet Weeks', hash: 'four-quiet-weeks', alt: 'A woman in a gold dress walking past a painted wall of cranes.',
+    blurb: 'One small anchor a week, from sleep to knowing your own numbers.' },
 ];
 const VOICES = [
   { area: 'Skin', change: 'A gentler wash, and moisture while skin is still damp.', who: 'Dr. Neha Chandan, MD, FAAD', role: 'board-certified dermatologist' },

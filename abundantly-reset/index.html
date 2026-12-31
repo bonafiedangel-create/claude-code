@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Annual Reset cover experience</title>
+<meta name="claude:search" content="An interactive 3D cover for The Annual Reset, the first Abundantly Style issue. Scroll to travel through a midnight corridor of party photographs and gold light, watch the countdown to the new year, turn a 3D ring of chapters, and choose one gentle change for 2027 to keep as a card. Dark emerald and gold at the top, ivory morning at the end, with large serif type.">
+<meta name="description" content="The Annual Reset, Abundantly Style Issue 01. A few well-chosen changes for the new year, explained by people who know their field.">
+<link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="reset.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="mast">
+  <a class="wordmark" href="https://abundantlymari.com/" aria-label="Abundantly by Mari, home">Abundantly <span>by Mari</span></a>
+  <a class="mast-link" href="https://abundantlymari.com/annual-reset/">Discover the issue</a>
+</header>
+
+<main>
+  <section class="cover" id="cover">
+    <p class="label">Abundantly Style <i>·</i> Issue 01 <i>·</i> Winter 2027</p>
+    <h1><span class="h1-a">The Annual</span> <em>Reset</em></h1>
+    <div class="cover-foot">
+      <div class="clock" id="clock">
+        <span class="clock-label" id="clock-label">The new year arrives in</span>
+        <span class="clock-time" id="clock-time">00:00:00</span>
+      </div>
+      <button class="ghost" id="toast" type="button">Raise a glass</button>
+      <a class="scroll-cue" href="#walk"><span>Scroll to step inside</span></a>
+    </div>
+  </section>
+
+  <section class="walk" id="walk" aria-label="From Mari's letter">
+    <div class="walk-stage">
+      <p class="label walk-label">From Mari&rsquo;s letter</p>
+      <div class="walk-lines">
+        <p class="line">Dear <em>Abundant,</em></p>
+        <p class="line">A new year often arrives with a long list of promises.</p>
+        <p class="line">This issue offers something <em>kinder:</em> a few well-chosen changes, explained by people who know their field.</p>
+        <p class="line">Try <em>one</em> change, or keep the page for the week you need it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="issue" id="in-this-issue">
+    <div class="issue-head">
+      <p class="label">In this issue</p>
+      <h2>Turn the <em>pages</em></h2>
+    </div>
+    <div class="ring-stage" id="ring-stage" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Chapters of The Annual Reset. Use the left and right arrow keys to turn.">
+      <div class="ring" id="ring"></div>
+    </div>
+    <div class="ring-info">
+      <button class="round" id="ring-prev" type="button" aria-label="Previous chapter">&larr;</button>
+      <div class="ring-text" aria-live="polite">
+        <p class="label" id="ring-count">01 / 06</p>
+        <h3 id="ring-title">A letter from Mari</h3>
+        <p id="ring-blurb"></p>
+        <a class="text-link" id="ring-link" href="https://abundantlymari.com/annual-reset/#letter">Discover</a>
+      </div>
+      <button class="round" id="ring-next" type="button" aria-label="Next chapter">&rarr;</button>
+    </div>
+  </section>
+
+  <div class="dawn" aria-hidden="true"></div>
+
+  <section class="morning" id="one-change">
+    <div class="morning-head">
+      <p class="label">The Reset Panel</p>
+      <h2>Choose <em>one</em> gentle change</h2>
+      <p class="lede">Eight voices from the Panel, and where each one begins. Choose the one that suits your January and keep the card.</p>
+    </div>
+    <div class="voices" id="voices"></div>
+
+    <div class="keep-wrap">
+      <div class="keep" id="keep" aria-live="polite">
+        <div class="keep-sheen" aria-hidden="true"></div>
+        <p class="label">My gentle change for <span id="keep-year">2027</span></p>
+        <p class="keep-change" id="keep-change">Choose a voice above and your card appears here.</p>
+        <p class="keep-who" id="keep-who"></p>
+        <p class="keep-foot">The Annual Reset <i>·</i> Abundantly Style, Issue 01</p>
+      </div>
+      <div class="keep-actions">
+        <button class="solid" id="keep-copy" type="button" disabled>Copy my change</button>
+        <a class="text-link dark" href="https://abundantlymari.com/2026/12/31/the-reset-panel-six-gentle-changes-for-the-new-year/">Read the full answers in The Reset Panel</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="close">
+    <img src="img/g07.webp" alt="A woman in an ivory gown walks into a lamplit room, seen from behind." loading="lazy" width="880" height="1100">
+    <div class="close-text">
+      <p class="label">Thursday, December 31, 2026</p>
+      <h2>Carry one or two <em>good things</em> into 2027.</h2>
+      <p class="sign">Abundantly yours,<br><span>Mari</span></p>
+      <a class="solid light" href="https://abundantlymari.com/annual-reset/">Discover the issue</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Most products in this issue came to us as editorial samples, and we may earn a small commission if you shop through some of the links. The full note is at the end of the issue.</p>
+  <p>Photography: The Glamour Edit, Vol. 1 <i>·</i> &copy; 2026 Abundantly, an independent editorial publication.</p>
+</footer>
+
+<canvas id="sparks" aria-hidden="true"></canvas>
+<script type="module" src="reset.js"></script>
+</body>
+</html>

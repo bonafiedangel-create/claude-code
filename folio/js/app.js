@@ -159,7 +159,9 @@
     const renderAdvice = () => {
       advice.replaceChildren();
       if (info && info.logoLow && brand.logos.primary) {
+        const swap = brand.logos.alternate && (brand.logo.variant === 'alternate' ? 'primary' : 'alternate');
         advice.append(h('div', { class: 'advice' }, h('p', null, 'Your logo is hard to see on this photo.'),
+          swap ? h('button', { type: 'button', class: 'btn small', onclick: () => { brand.logo.variant = swap; Save.touch(); repaint(); } }, 'Use the other version') : null,
           h('button', { type: 'button', class: 'btn small', onclick: () => { brand.logo.plate = true; Save.touch(); repaint(); toast('Backing plate added. Change it any time in Brand → Logos.'); } }, 'Add a backing plate')));
       }
     };
@@ -214,18 +216,23 @@
         target = inp;
       } else if (st.key === 'logo') {
         const has = !!brand.logos.primary;
+        const shown = () => { Save.touch(); drawStep(); repaint(); canvas.classList.remove('flash'); void canvas.offsetWidth; canvas.classList.add('flash'); };
+        // The brand color comes in the next step, so the maker offers light and dark here.
+        const make = F.logoMakerButton({ brand, done: shown }, 'setup-logo-make');
+        make.addEventListener('click', () => N.stop());
         const pick = h('button', { type: 'button', class: 'btn', id: 'setup-logo', onclick: () => F.filePicker('image/png,image/svg+xml,image/webp,.svg', async (f) => {
-          try { const rec = await F.Assets.add(f, 'logo'); brand.logos.primary = rec.id; brand.logo.plate = false; Save.touch(); drawStep(); repaint(); canvas.classList.remove('flash'); void canvas.offsetWidth; canvas.classList.add('flash'); }
+          try { const rec = await F.Assets.add(f, 'logo'); brand.logos.primary = rec.id; brand.logo.plate = false; brand.logo.variant = 'primary'; shown(); }
           catch (e) { toast(e.message, { kind: 'bad' }); }
         }) }, icon('plus', 16), has ? 'Replace logo' : 'Choose logo file');
         const size = h('input', { id: 'setup-logo-size', type: 'range', min: '0.5', max: '2', step: '0.05', value: brand.logo.scale, disabled: !has, oninput: () => { brand.logo.scale = +size.value; Save.touch(); repaint(); } });
         const posBtns = [['tl', 'Top left'], ['tr', 'Top right'], ['bl', 'Bottom left'], ['br', 'Bottom right']].map(([k, l]) =>
           h('button', { type: 'button', class: 'seg-btn', 'aria-pressed': String(brand.logo.pos === k), disabled: !has, onclick: () => { brand.logo.pos = k; Save.touch(); drawStep(); repaint(); } }, l));
+        const both = h('div', { class: 'row wrap fit' }, pick, make);
         cont.disabled = !has;
-        body = h('div', { class: 'stack' }, h('div', { class: 'row' }, pick, h('span', { class: 'hint' }, 'Transparent PNG or SVG')),
+        body = h('div', { class: 'stack' }, h('div', null, both, h('p', { class: 'hint mk-hint' }, 'Choose a transparent PNG or SVG, or let Folio set your name as a logo.')),
           h('div', { class: 'field' }, h('label', { class: 'label', for: 'setup-logo-size' }, 'Size'), size),
           h('div', { class: 'field' }, h('span', { class: 'label', id: 'pos-l' }, 'Position'), h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'pos-l' }, posBtns)), advice);
-        target = pick;
+        target = both;
       } else if (st.key === 'color') {
         const sw = primarySwatch(brand);
         const starter = ((window.FOLIO_CONFIG.starterTheme.colors || []).find((x) => x.role === 'primary') || {});
@@ -248,7 +255,9 @@
       } else {
         const title = h('input', { id: 'setup-title', type: 'text', maxlength: '120', value: draft.title, placeholder: 'A title or one idea', oninput: () => { draft.title = title.value; cont.disabled = !title.value.trim(); repaint(); } });
         const pick = h('button', { type: 'button', class: 'btn', id: 'setup-photo', onclick: () => F.filePicker('image/jpeg,image/png,image/webp', async (f) => {
-          try { const rec = await F.Assets.add(f, 'photo'); draft.photo = rec.id; pick.lastChild.textContent = 'Replace photo'; photoHint.textContent = 'Photo added. Your original file is kept untouched.'; repaint(); } catch (e) { toast(e.message, { kind: 'bad' }); }
+          photoHint.textContent = 'Adding your photo…';
+          const adding = draft.adding = F.Assets.add(f, 'photo');
+          try { const rec = await adding; draft.photo = rec.id; pick.lastChild.textContent = 'Replace photo'; photoHint.textContent = 'Photo added. Your original file is kept untouched.'; repaint(); } catch (e) { photoHint.textContent = 'JPEG, PNG or WebP. You can add it later.'; toast(e.message, { kind: 'bad' }); }
         }) }, icon('photo', 16), draft.photo ? 'Replace photo' : 'Choose photo');
         const photoHint = h('span', { class: 'hint', role: 'status' }, draft.photo ? 'Photo added. Your original file is kept untouched.' : 'JPEG, PNG or WebP. You can add it later.');
         cont.textContent = 'Preview my week'; cont.id = 'preview-my-week'; cont.disabled = !draft.title.trim();
@@ -270,9 +279,14 @@
     };
 
     const finishLater = () => { N.stop(); go('desk'); };
-    const finishCreate = () => {
+    const finishCreate = async () => {
       N.stop();
+      // A photo still being read belongs in the drafts: wait for it, and stay here if it fails.
+      const adding = draft.adding; draft.adding = null;
+      if (adding) { document.getElementById('preview-my-week').disabled = true; try { draft.photo = (await adding).id; } catch (e) { const b = document.getElementById('preview-my-week'); if (b) b.disabled = false; return; } }
+      if (S.route !== 'setup') return;
       const set = F.createSet({ title: draft.title.trim(), photo: draft.photo, project: ob.project || 'scratch' });
+      await F.fitLogos(set);
       ob.done = true; ob.stage = 'done';
       if (!ob.firstResultMs) ob.firstResultMs = Date.now() - ws.createdAt;
       draft.title = ''; draft.photo = null;
@@ -309,13 +323,17 @@
     const body = h('div', { class: 'stack' },
       h('p', null, 'One photo and one title become a carousel cover, a vertical story and a quote card, each composed separately.'),
       h('div', { class: 'row' }, prev, h('button', { type: 'button', class: 'btn', id: 'ns-photo', onclick: () => F.filePicker('image/jpeg,image/png,image/webp', async (f) => {
-        try { st.photo = (await F.Assets.add(f, 'photo')).id; drawPrev(); } catch (e) { toast(e.message, { kind: 'bad' }); } }) }, icon('photo', 16), 'Choose photo')),
+        try { st.photo = (await (st.adding = F.Assets.add(f, 'photo'))).id; drawPrev(); } catch (e) { toast(e.message, { kind: 'bad' }); } }) }, icon('photo', 16), 'Choose photo')),
       h('div', { class: 'field' }, h('label', { class: 'label', for: 'ns-title' }, 'Title or idea'), title),
       h('div', { class: 'field' }, h('label', { class: 'label', for: 'ns-project' }, 'What is it for?'), proj));
     const d = dialog({ title: 'Preview my week', body, actions: [
       { label: 'Cancel' },
-      { label: 'Preview my week', kind: 'primary', id: 'ns-go', disabled: !st.title.trim(), onClick: () => {
+      { label: 'Preview my week', kind: 'primary', id: 'ns-go', disabled: !st.title.trim(), onClick: async () => {
+        const btn = d.querySelector('#ns-go'); btn.disabled = true;
+        if (st.adding) { try { st.photo = (await st.adding).id; } catch (e) { st.adding = null; btn.disabled = false; return false; } }
+        if (!d.isConnected) return; // closed while the photo was being read
         const set = F.createSet({ title: st.title.trim(), photo: st.photo, project: st.project, startDate: pre.startDate });
+        await F.fitLogos(set);
         if (pre.ideaId) W().ideas = W().ideas.filter((i) => i.id !== pre.ideaId);
         const ob = W().onboarding; if (!ob.firstResultMs && S.mode === 'mine') ob.firstResultMs = Date.now() - S.mine.createdAt;
         Save.touch();

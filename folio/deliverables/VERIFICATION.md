@@ -19,6 +19,12 @@ Date: 13 December 2026. Build: the `folio/` folder at this commit.
 | **Visual fidelity** | No horizontal overflow at 360, 390, 820 or 1440 px. At 150 % text size, no overflow on Desk, Week, Brand, Help or the editor at 360 and 390 px. Tab order on the first screen is field → Continue → Skip, each with a 2 px focus outline; Enter submits. With reduced motion set, the longest transition is 0 s. Text and action colors measure 6.0:1 to 16.2:1 on the ivory ground. Exports inspected at full size: 1080 × 1350, 1080 × 1920 (no safe-area guides), 1080 × 1080. |
 | **Ownership and recovery** | Editing in the sample studio wrote nothing to buyer storage. "Use this layout in my studio" copied the layout with the buyer's identity and no sample words, photo or name. A forced failed save showed "Not saved · Retry" while storage kept the last good version; Retry stored the edit. A damaged backup, a wrong JSON file and a non-JSON file were each refused with "Nothing in your studio was changed." A valid backup showed what it contains and what it replaces before a confirm. |
 
+## Added 2 January 2027: logo maker
+
+20 checks in `tools/audit/logo.js` passed, and the 105 earlier checks passed again on the same build. Observed: offered at the Logo step and in Brand; six different options; keyboard selection; Undo; identical after refresh and after restore into a fresh studio; an uploaded alternate kept; readable on all three drafts with a pale photo; no clipping at 360 px for one-word, 85-character, accented, Greek and unbroken 33-letter names. Greek uses the device's fallback fonts, because the bundled fonts are Latin only. Not tested: Safari, Firefox, a real phone.
+
+Found while testing and fixed: pressing "Preview my week" before a photo had finished loading dropped the photo. Folio now waits for it.
+
 ## Defects found by the audit and fixed
 
 - Business names were cut at 80 characters. Limit raised to 120; long bylines now wrap to two lines on the artwork before any shortening.

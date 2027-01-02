@@ -48,6 +48,7 @@
     replay: '<path d="M5 12a7 7 0 1 0 2.2-5.1M7.5 3v4h4"/>',
     mute: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM16 9.5l4.5 5M20.5 9.5l-4.5 5"/>',
     sound: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    pen: '<path d="M4.5 19.5 6 14.5 15.5 5l3.5 3.5L9.5 18zM13.5 7l3.5 3.5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     photo: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
@@ -196,9 +197,12 @@
       newPiece('story', Object.assign({}, base, { date: date(1), crop: { x: 0.5, y: 0.4, zoom: 1.12 } })),
       newPiece('quote', Object.assign({}, base, { date: date(2), quote: o.quote || '' }))
     ];
-    // A light logo would vanish on a pale card: start that card on the dark style instead.
-    const q = set[2], lum = Assets.lums.get(q.look.logos.primary);
-    if (typeof lum === 'number' && lum > 0.6 && Render.luminance(q.look.colors.background) > 0.6 && !q.look.logos.alternate) q.style = 'ink';
+    // A light logo would vanish on a pale card: use the dark alternate there, or start that card on the dark style.
+    const q = set[2], L = q.look.logos, lum = Assets.lums.get(L.primary), alt = Assets.lums.get(L.alternate);
+    if (typeof lum === 'number' && lum > 0.6 && Render.luminance(q.look.colors.background) > 0.6) {
+      if (!L.alternate) q.style = 'ink';
+      else if (q.look.logo.variant === 'primary' && typeof alt === 'number' && alt < 0.4) q.look.logo.variant = 'alternate';
+    }
     w.pieces.push(...set);
     return set;
   }
@@ -357,6 +361,16 @@
     info.missingPhoto = !!p.photo && !photo;
     return info;
   }
+  /* New drafts only: where the primary logo is hard to see and the alternate is clear, start with the alternate. */
+  async function fitLogos(set) {
+    await Promise.all(set.map(async (p) => {
+      const l = p.look;
+      if (l.logo.variant !== 'primary' || !l.logos.primary || !l.logos.alternate) return;
+      const low = async (look) => { const r = await paint(document.createElement('canvas'), p, { scale: 0.25, look }); return !r || r.logoLow; };
+      const alt = Object.assign({}, l, { logo: Object.assign({}, l.logo, { variant: 'alternate' }) });
+      if (await low(l) && !(await low(alt))) l.logo.variant = 'alternate';
+    })).catch(() => {});
+  }
   function thumb(piece, cssW, o) {
     const F = Render.FORMATS[piece.format];
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -481,5 +495,5 @@
 
   window.Folio = { CFG, S, W, h, icon, uid, today, isoDate, parseDate, addDays, validDate, fmt, fmtLong, fmtDay, fmtShort, weekStart, slug, clone, clamp,
     newWorkspace, normalize, defaultBrand, snapLook, brandColors, lookKey, roleHex, newPiece, createSet, PROJECTS, todo, status, unfinished, pieceName, featured, reason, whenWord, primaryAction,
-    Assets, loadImg, canvasBlob, storageMessage, paint, thumb, Save, buildBackup, readBackup, applyBackup, toast, dialog, menu, filePicker };
+    Assets, loadImg, canvasBlob, storageMessage, paint, fitLogos, thumb, Save, buildBackup, readBackup, applyBackup, toast, dialog, menu, filePicker };
 })();

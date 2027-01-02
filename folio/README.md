@@ -26,6 +26,7 @@ Serve it over http(s); opening `index.html` from disk blocks the local fonts in 
 | `js/host.js` | Speech, file saving and account-name adapters (Claude artifact host, then browser fallbacks) |
 | `js/render.js` | One canvas renderer for previews, thumbnails, exports and the brand sheet |
 | `js/core.js` | Data model, Desk priority, assets, saving, backup and restore |
+| `js/logo.js` | Logo maker for buyers without a logo |
 | `js/app.js`, `js/editor.js`, `js/brand.js` | Onboarding, Desk, Week, editor, Brand, Help |
 | `js/sample.js`, `assets/sample/` | The fictional Halden Light sample studio |
 | `fonts/` | Instrument Serif, Instrument Sans, Bricolage Grotesque, Newsreader (SIL OFL, licence included) |
@@ -69,3 +70,7 @@ node deliver.js                                      # re-creates deliverables/
 ## Guide voice
 
 The walkthrough and the three Help introductions are recorded clips in `assets/voice/` (MP3, an elderly British male voice, "Grant Gravitas", generated with ElevenLabs), played 8% faster than recorded with pitch preserved. `js/config.js` lists each clip against the exact words it speaks. If you change a line of copy, that line is read by a live voice (the artifact host's, or the browser's, preferring a British male voice) until you record a replacement and list it. Text with no clip, such as a buyer's own introduction script, always uses the live voice. `tools/audit/voice.js` checks playback, pause, resume, replay, stop on exit and the fallbacks.
+
+## Logo maker
+
+A buyer with no logo can choose **Make one for me** at the Logo step or in Brand → Logos. It sets their name in six typographic styles using the bundled open-license fonts, on their device, with no image model or paid service. The choice is saved as a transparent PNG primary logo, with the opposite tone as the alternate and the initials as an icon; an alternate or icon the buyer uploaded is kept. New drafts start with whichever tone is readable on their background. These are typeset starter logos, not trademark-checked marks. A logo made in the brand color keeps that color if the swatch changes later, so make it again after a rebrand. `tools/audit/logo.js` checks it.

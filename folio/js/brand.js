@@ -113,12 +113,13 @@
           try { b.logos[key] = (await F.Assets.add(f, 'logo')).id; changed(); F.refresh(); toast(`${label} added. Proportions are always preserved.`); } catch (e) { toast(e.message, { kind: 'bad' }); }
         });
         return h('div', { class: 'logo-slot' }, h('div', { class: 'slot-head' }, h('h3', null, label), h('div', { class: 'row' },
+          key === 'primary' ? F.logoMakerButton({ brand: b, brandColor: (b.colors.find((c) => c.role === 'primary') || {}).hex, done: () => { changed(); F.refresh(); } }, 'logo-make', 'btn small') : null,
           h('button', { type: 'button', class: 'btn small', id: 'logo-' + key, onclick: pick }, b.logos[key] ? 'Replace' : 'Add file'),
           b.logos[key] ? h('button', { type: 'button', class: 'btn quiet small', onclick: () => { b.logos[key] = null; if (b.logo.variant === key) b.logo.variant = 'primary'; changed(); F.refresh(); } }, 'Remove') : null)),
           h('p', { class: 'hint' }, hint), tiles);
       };
       return [
-        fg('Logo files', slot('primary', 'Primary logo', 'Transparent PNG or SVG. SVGs are cleaned of scripts and links before use.'),
+        fg('Logo files', slot('primary', 'Primary logo', 'Transparent PNG or SVG, or a logo Folio sets from your name. SVGs are cleaned of scripts and links before use.'),
           slot('alternate', 'Alternate logo', 'A light or dark version for backgrounds where the primary disappears.'),
           slot('icon', 'Icon', 'A compact mark for tight spaces.')),
         fg('Placement on new pieces',

@@ -54,7 +54,7 @@
     });
     const t = today(), look = () => F.snapLook(ws.brand);
     const paper = () => { const l = look(); l.logo.variant = 'primary'; l.logo.pos = 'br'; return l; };
-    const P = (o) => Object.assign({ id: uid(), sample: true, kicker: '', caption: '', quote: '', attribution: '', photo: null, crop: { x: 0.5, y: 0.5, zoom: 1 }, textPos: 'bottom', size: 'm', style: 'paper',
+    const P = (o) => Object.assign({ id: uid(), sample: true, kicker: '', caption: '', quote: '', attribution: '', photo: null, crop: { x: 0.5, y: 0.5, zoom: 1 }, textPos: 'bottom', size: 'm', style: 'paper', layout: 'classic', sub: '', slides: [], items: [],
       showDate: false, pinned: false, exportedAt: null, publishedAt: null, look: look(), createdAt: Date.now(), updatedAt: Date.now() }, o);
     const a = uid(), b = uid(), c = uid();
     ws.pieces = [
@@ -78,7 +78,7 @@
   /* A neutral piece used to preview a buyer's kit before they have work of their own. */
   function previewPiece(look, o) {
     return Object.assign({ id: 'preview', setId: 'preview', format: 'cover', sample: true, title: 'After the Light', kicker: 'Sample', caption: '', quote: 'Light is the first material we work with.', attribution: '',
-      photo: 's:atl', crop: { x: 0.52, y: 0.42, zoom: 1 }, textPos: 'bottom', size: 'm', style: 'paper', showDate: false, date: null, look }, o || {});
+      photo: 's:atl', crop: { x: 0.52, y: 0.42, zoom: 1 }, textPos: 'bottom', size: 'm', style: 'paper', layout: 'classic', sub: '', slides: [], items: [], showDate: false, date: null, look }, o || {});
   }
 
   F.Sample = { build, previewPiece };

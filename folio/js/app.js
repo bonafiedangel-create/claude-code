@@ -311,33 +311,44 @@
   /* ── New content set ("Preview my week") ─────────────────────────── */
   function newSetDialog(pre) {
     pre = pre || {};
-    const st = { title: pre.title || '', photo: pre.photo || null, project: pre.project || (W().onboarding.project) || 'week' };
+    const st = { title: pre.title || '', photo: pre.photo || null, project: pre.project || (W().onboarding.project) || 'week', style: F.SET_STYLES[pre.style] ? pre.style : 'classic' };
     const prev = h('div', { class: 'pick-prev' });
+    /* Each style is shown on the buyer's own photo, title and kit. */
+    const styles = h('div', { class: 'style-pick', role: 'group', 'aria-labelledby': 'ns-style-l' });
+    const drawStyles = () => styles.replaceChildren(...Object.keys(F.SET_STYLES).map((k) => {
+      const s = F.SET_STYLES[k], fmt = s.first || 'cover', words = st.title.trim() || 'Your title', piece = F.newPiece(fmt, { title: words, quote: words, photo: st.photo });
+      if (s.use[fmt]) F.setLayout(piece, s.use[fmt]);
+      return h('button', { type: 'button', class: 'style-opt', id: 'ns-style-' + k, 'aria-pressed': String(st.style === k), onclick: () => { st.style = k; styles.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.id === 'ns-style-' + k))); } },
+        F.thumb(piece, 120), h('span', { class: 'style-name' }, s.label), h('span', { class: 'hint' }, s.note));
+    }));
+    let styleTimer = null;
     const drawPrev = async () => {
+      drawStyles();
       prev.replaceChildren();
       if (!st.photo) { prev.append(h('span', { class: 'hint' }, 'No photo yet')); return; }
       const a = await F.Assets.get(st.photo); if (a) { const i = h('img', { alt: 'Chosen photo', src: a.url }); prev.replaceChildren(i); }
     };
-    const title = h('input', { id: 'ns-title', type: 'text', maxlength: '120', value: st.title, placeholder: 'A title or one idea', oninput: () => { st.title = title.value; d.querySelector('#ns-go').disabled = !st.title.trim(); } });
+    const title = h('input', { id: 'ns-title', type: 'text', maxlength: '120', value: st.title, placeholder: 'A title or one idea', oninput: () => { st.title = title.value; d.querySelector('#ns-go').disabled = !st.title.trim(); clearTimeout(styleTimer); styleTimer = setTimeout(drawStyles, 300); } });
     const proj = h('select', { id: 'ns-project', onchange: () => (st.project = proj.value) }, Object.keys(F.PROJECTS).map((k) => h('option', { value: k, selected: k === st.project }, F.PROJECTS[k].label)));
     const body = h('div', { class: 'stack' },
       h('p', null, 'One photo and one title become a carousel cover, a vertical story and a quote card, each composed separately.'),
       h('div', { class: 'row' }, prev, h('button', { type: 'button', class: 'btn', id: 'ns-photo', onclick: () => F.filePicker('image/jpeg,image/png,image/webp', async (f) => {
         try { st.photo = (await (st.adding = F.Assets.add(f, 'photo'))).id; drawPrev(); } catch (e) { toast(e.message, { kind: 'bad' }); } }) }, icon('photo', 16), 'Choose photo')),
       h('div', { class: 'field' }, h('label', { class: 'label', for: 'ns-title' }, 'Title or idea'), title),
+      h('div', { class: 'field' }, h('span', { class: 'label', id: 'ns-style-l' }, 'Style'), styles),
       h('div', { class: 'field' }, h('label', { class: 'label', for: 'ns-project' }, 'What is it for?'), proj));
-    const d = dialog({ title: 'Preview my week', body, actions: [
+    const d = dialog({ title: 'Preview my week', wide: true, body, actions: [
       { label: 'Cancel' },
       { label: 'Preview my week', kind: 'primary', id: 'ns-go', disabled: !st.title.trim(), onClick: async () => {
         const btn = d.querySelector('#ns-go'); btn.disabled = true;
         if (st.adding) { try { st.photo = (await st.adding).id; } catch (e) { st.adding = null; btn.disabled = false; return false; } }
         if (!d.isConnected) return; // closed while the photo was being read
-        const set = F.createSet({ title: st.title.trim(), photo: st.photo, project: st.project, startDate: pre.startDate });
+        const set = F.createSet({ title: st.title.trim(), photo: st.photo, project: st.project, style: st.style, startDate: pre.startDate });
         await F.fitLogos(set);
         if (pre.ideaId) W().ideas = W().ideas.filter((i) => i.id !== pre.ideaId);
         const ob = W().onboarding; if (!ob.firstResultMs && S.mode === 'mine') ob.firstResultMs = Date.now() - S.mine.createdAt;
         Save.touch();
-        if (pre.stay) { refresh(); toast('Three drafts added to your week.'); } else go('edit', { id: set[0].id });
+        if (pre.stay) { refresh(); toast('Three drafts added to your week.'); } else go('edit', { id: (set.find((x) => x.format === F.SET_STYLES[st.style].first) || set[0]).id });
       } }] });
     drawPrev();
     setTimeout(() => title.focus(), 30);

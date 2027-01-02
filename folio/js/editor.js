@@ -13,7 +13,9 @@
     const Fm = R.FORMATS[p.format], sibs = w.pieces.filter((x) => x.setId === p.setId).sort((a, b) => ORDER[a.format] - ORDER[b.format]);
     const hist = (HIST[p.id] = HIST[p.id] || []);
     let lastKey = '', lastT = 0, info = null, guides = true;
-    const rebuild = (o) => F.go('edit', Object.assign({ id: p.id }, o || {}), { keepScroll: true });
+    /* Carousels: 0 is the cover, 1… are the slides behind it. */
+    const at = F.clamp(Number(params.slide) || 0, 0, p.slides.length), sl = at ? p.slides[at - 1] : null, T = sl || p;
+    const rebuild = (o) => F.go('edit', Object.assign({ id: p.id, slide: at }, o || {}), { keepScroll: true });
 
     /* Undo: snapshot before each consequential edit (typing bursts count once). */
     const mark = (key) => {
@@ -30,10 +32,11 @@
     const advice = h('div', { class: 'ed-advice' });
     const scale = (window.devicePixelRatio || 1) > 1 ? 1 : 0.7;
     const repaint = async () => {
-      const r = await F.paint(canvas, p, { scale, guides: p.format === 'story' && guides });
+      const r = await F.paint(canvas, p, { scale, slide: at, guides: p.format === 'story' && guides });
       if (!r) return; info = r;
       notice.replaceChildren();
-      if (p.format !== 'quote' && !p.photo) notice.append(h('p', { class: 'notice' }, h('strong', null, 'Missing image. '), 'This piece is using a plain background until you choose a photo.'));
+      if (!sl && p.layout === 'board') { if (!p.items.length) notice.append(h('p', { class: 'notice' }, h('strong', null, 'No items yet. '), 'Add up to eight. Product shots on white, or PNGs with a clear background, look best.')); else if (r.missingPhoto) notice.append(h('p', { class: 'notice is-bad' }, h('strong', null, 'An item was not found. '), 'Its file is no longer stored on this device. Remove it, or restore a backup.')); }
+      else if (!sl && p.format !== 'quote' && !p.photo) notice.append(h('p', { class: 'notice' }, h('strong', null, 'Missing image. '), 'This piece is using a plain background until you choose a photo.'));
       else if (r.missingPhoto) notice.append(h('p', { class: 'notice is-bad' }, h('strong', null, 'Photo not found. '), 'The file for this piece is no longer stored on this device. Choose it again, or restore a backup.'));
       if (p.format === 'quote' && !p.quote.trim()) notice.append(h('p', { class: 'notice' }, h('strong', null, 'Quote missing. '), 'The grey line is a placeholder and would appear on an export.'));
       drawAdvice(r);
@@ -55,16 +58,16 @@
     };
     // Drag the photo to move its focal point.
     let drag = null;
-    canvas.addEventListener('pointerdown', (e) => { if (!p.photo || p.format === 'quote' || !info || !info.photo) return; drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); mark('crop'); canvas.classList.add('is-dragging'); });
+    canvas.addEventListener('pointerdown', (e) => { if (!T.photo || !info || !info.photo) return; drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); mark('crop'); canvas.classList.add('is-dragging'); });
     canvas.addEventListener('pointermove', (e) => {
       if (!drag || !info || !info.photo) return;
-      const m = info.photo, k = (Fm.w / canvas.clientWidth) * (m.sw / Fm.w);
+      const m = info.photo, k = (p.layout === 'post' ? Fm.w / 148 : 1) * m.sw / canvas.clientWidth;
       const hx = m.sw / 2 / m.iw, hy = m.sh / 2 / m.ih;
-      p.crop.x = F.clamp(F.clamp(p.crop.x, hx, 1 - hx) - ((e.clientX - drag.x) * k) / m.iw, hx, 1 - hx);
-      p.crop.y = F.clamp(F.clamp(p.crop.y, hy, 1 - hy) - ((e.clientY - drag.y) * k) / m.ih, hy, 1 - hy);
+      T.crop.x = F.clamp(F.clamp(T.crop.x, hx, 1 - hx) - ((e.clientX - drag.x) * k) / m.iw, hx, 1 - hx);
+      T.crop.y = F.clamp(F.clamp(T.crop.y, hy, 1 - hy) - ((e.clientY - drag.y) * k) / m.ih, hy, 1 - hy);
       drag = { x: e.clientX, y: e.clientY };
       p.updatedAt = Date.now(); Save.touch(); repaint();
-      const sx = document.getElementById('f-crop-x'), sy = document.getElementById('f-crop-y'); if (sx) sx.value = p.crop.x; if (sy) sy.value = p.crop.y;
+      const sx = document.getElementById('f-crop-x'), sy = document.getElementById('f-crop-y'); if (sx) sx.value = T.crop.x; if (sy) sy.value = T.crop.y;
     });
     const endDrag = () => { drag = null; canvas.classList.remove('is-dragging'); };
     canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
@@ -89,27 +92,32 @@
     const group = (title, open, ...kids) => h('details', { class: 'group', open, 'data-group': title.toLowerCase() }, h('summary', null, title), h('div', { class: 'group-body' }, kids));
 
     const pickPhoto = () => F.filePicker('image/jpeg,image/png,image/webp', async (f) => {
-      try { const rec = await F.Assets.add(f, 'photo'); mark('photo'); p.photo = rec.id; p.crop = { x: 0.5, y: 0.5, zoom: 1 }; changed(); rebuild(); toast('Photo added. Your original file is kept untouched.'); }
+      try { const rec = await F.Assets.add(f, 'photo'); mark('photo'); T.photo = rec.id; T.crop = { x: 0.5, y: 0.5, zoom: 1 }; changed(); rebuild(); toast('Photo added. Your original file is kept untouched.'); }
       catch (e) { toast(e.message, { kind: 'bad' }); }
     });
     const reusePhoto = async () => {
-      const ids = [...new Set(w.pieces.map((x) => x.photo).concat(w.ideas.map((i) => i.photo)).filter(Boolean))];
+      const ids = [...new Set(w.pieces.flatMap((x) => [x.photo].concat(x.slides.map((s) => s.photo), x.items)).concat(w.ideas.map((i) => i.photo)).filter(Boolean))];
       const grid = h('div', { class: 'reuse-grid' });
       const d = dialog({ title: 'Reuse a photo', body: h('div', { class: 'stack' }, h('p', null, 'Photos already in this studio. Choosing one does not copy or change the original.'), grid), actions: [{ label: 'Cancel' }] });
       for (const id of ids) {
         const a = await F.Assets.get(id); if (!a) continue;
-        grid.append(h('button', { type: 'button', class: 'reuse', 'aria-label': 'Use ' + (a.rec.name || 'photo'), onclick: () => { mark('photo'); p.photo = id; p.crop = { x: 0.5, y: 0.5, zoom: 1 }; changed(); d.close_(); rebuild(); } }, h('img', { src: a.url, alt: '' })));
+        grid.append(h('button', { type: 'button', class: 'reuse', 'aria-label': 'Use ' + (a.rec.name || 'photo'), onclick: () => { mark('photo'); T.photo = id; T.crop = { x: 0.5, y: 0.5, zoom: 1 }; changed(); d.close_(); rebuild(); } }, h('img', { src: a.url, alt: '' })));
       }
       if (!grid.children.length) grid.append(h('p', { class: 'hint' }, 'No photos yet.'));
     };
 
     const wordsKids = [];
-    if (p.format === 'quote') {
+    if (sl) {
+      wordsKids.push(text('f-slide-title', 'Heading', () => sl.title, (v) => (sl.title = v), { area: true, rows: 2, max: 160, placeholder: 'One short heading' }),
+        text('f-slide-body', 'Text', () => sl.body, (v) => (sl.body = v), { area: true, rows: 5, max: 700, placeholder: 'One point, in a sentence or two' }));
+    } else if (p.format === 'quote') {
       wordsKids.push(text('f-quote', 'Quote or insight', () => p.quote, (v) => (p.quote = v), { area: true, rows: 3, max: 400, placeholder: 'Write the line you want people to keep.', hint: p.quote.trim() ? null : 'This card is built from your own words. Type them here.' }),
         text('f-attrib', 'Attribution', () => p.attribution, (v) => (p.attribution = v), { max: 100, placeholder: p.look.byline || 'Who said it' }));
     } else {
       wordsKids.push(text('f-title', 'Title', () => p.title, (v) => (p.title = v), { area: true, rows: 2, max: 160, placeholder: 'Your title' }),
-        text('f-kicker', 'Label above the title', () => p.kicker, (v) => (p.kicker = v), { max: 40, placeholder: 'Optional, e.g. New' }));
+        p.layout === 'classic' || p.layout === 'editorial' ? text('f-kicker', p.layout === 'editorial' ? 'Label in the corner' : 'Label above the title', () => p.kicker, (v) => (p.kicker = v), { max: 40, placeholder: 'Optional, e.g. New' }) : null,
+        p.layout === 'editorial' || p.layout === 'board' ? text('f-sub', 'Line under the title', () => p.sub, (v) => (p.sub = v), { max: 140, placeholder: 'Optional' })
+          : p.layout === 'guide' ? text('f-sub', 'Button text', () => p.sub, (v) => (p.sub = v), { max: 40, placeholder: 'Swipe' }) : null);
     }
     const count = h('span', { class: 'hint', id: 'cap-count' }, `${p.caption.length} characters`);
     const intros = [['bio', 'Short bio'], ['introScript', 'Spoken introduction'], ['businessIntro', 'Business introduction']].filter(([k]) => (w.brand[k] || '').trim());
@@ -120,26 +128,48 @@
       p.caption = (p.caption.trim() ? p.caption.trimEnd() + '\n\n' : '') + w.brand[k].trim(); ta.value = p.caption; count.textContent = `${p.caption.length} characters`; changed(); toast('Introduction inserted into the caption.');
     } }, h('option', { value: '' }, intros.length ? 'Insert saved introduction…' : 'No saved introductions yet'), intros.map(([k, l]) => h('option', { value: k }, l)));
     insert.disabled = !intros.length;
-    wordsKids.push(capField, h('div', { class: 'row wrap' }, insert,
+    if (!sl) wordsKids.push(capField, h('div', { class: 'row wrap' }, insert,
       h('button', { type: 'button', class: 'btn small', onclick: async () => { try { await navigator.clipboard.writeText(p.caption); toast('Caption copied.'); } catch (e) { const ta = document.getElementById('f-caption'); ta.focus(); ta.select(); toast('Select the caption and copy it.'); } } }, 'Copy caption'), count),
       text('f-byline', 'Byline on this piece', () => p.look.byline, (v) => (p.look.byline = v), { max: 120, placeholder: 'Name on your work' }));
 
     const photoKids = [];
-    if (p.format !== 'quote') {
+    const post = p.layout === 'post';
+    const board = p.layout === 'board' && !sl;
+    if (board) {
+      const grid = h('ul', { class: 'items', id: 'items' });
+      p.items.forEach((id, i) => {
+        const pic = h('span', { class: 'like-pic' });
+        F.Assets.get(id).then((a) => { if (a) pic.append(h('img', { src: a.url, alt: `Item ${i + 1}` })); });
+        const swap = () => { mark('items'); [p.items[i - 1], p.items[i]] = [p.items[i], p.items[i - 1]]; changed(); rebuild(); };
+        grid.append(h('li', null, pic, h('button', { type: 'button', class: 'btn quiet small', disabled: !i, 'aria-label': `Move item ${i + 1} earlier`, onclick: swap }, 'Earlier'),
+          h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Remove item ${i + 1}`, onclick: () => { mark('items'); p.items.splice(i, 1); changed(); rebuild(); } }, icon('close', 16))));
+      });
+      photoKids.push(h('div', null, h('button', { type: 'button', class: 'btn', id: 'f-photo', disabled: p.items.length >= 8, onclick: () => F.pickMany(async (files) => {
+        const room = 8 - p.items.length, got = [];
+        for (const f of files.slice(0, room)) { try { got.push((await F.Assets.add(f, 'photo')).id); } catch (e) { toast(e.message, { kind: 'bad' }); } }
+        if (files.length > room) toast('A board holds eight items. The rest were left out.');
+        if (got.length) { mark('items'); p.items.push(...got); changed(); if (canvas.isConnected) rebuild(); }
+      }) }, icon('photo', 16), 'Add items')), h('p', { class: 'hint' }, `${p.items.length} of 8. White backgrounds blend into a pale card; on a dark card, use PNGs with a clear background.`), grid);
+    } else if (p.format !== 'quote' || post) {
       photoKids.push(h('div', { class: 'row wrap' },
-        h('button', { type: 'button', class: 'btn', id: 'f-photo', onclick: pickPhoto }, icon('photo', 16), p.photo ? 'Replace photo' : p.format === 'cover' ? 'Choose cover photo' : 'Choose photo'),
-        h('button', { type: 'button', class: 'btn', onclick: reusePhoto }, 'Reuse a photo')));
-      if (p.photo) photoKids.push(
-        h('p', { class: 'hint' }, 'Drag the photo on the canvas, or use the sliders. This crop belongs to this format only.'),
-        range('f-crop-x', 'Focal point, left to right', 0, 1, 0.005, () => p.crop.x, (v) => (p.crop.x = v)),
-        range('f-crop-y', 'Focal point, top to bottom', 0, 1, 0.005, () => p.crop.y, (v) => (p.crop.y = v)),
-        range('f-zoom', 'Zoom', 1, 3, 0.01, () => p.crop.zoom, (v) => (p.crop.zoom = v)));
+        h('button', { type: 'button', class: 'btn', id: 'f-photo', onclick: pickPhoto }, icon('photo', 16), T.photo ? 'Replace photo' : sl ? 'Add a photo' : post ? 'Choose profile photo' : p.format === 'cover' ? 'Choose cover photo' : 'Choose photo'),
+        h('button', { type: 'button', class: 'btn', onclick: reusePhoto }, 'Reuse a photo'),
+        sl && sl.photo ? h('button', { type: 'button', class: 'btn quiet', onclick: () => { mark('photo'); sl.photo = null; changed(); rebuild(); } }, 'Remove photo') : null));
+      if (post) photoKids.push(h('p', { class: 'hint' }, 'The round picture beside your name. Folio remembers it for your next post.'));
+      if (T.photo) photoKids.push(
+        h('p', { class: 'hint' }, 'Drag the photo on the canvas, or use the sliders. This crop belongs to this ' + (sl ? 'slide' : 'format') + ' only.'),
+        range('f-crop-x', 'Focal point, left to right', 0, 1, 0.005, () => T.crop.x, (v) => (T.crop.x = v)),
+        range('f-crop-y', 'Focal point, top to bottom', 0, 1, 0.005, () => T.crop.y, (v) => (T.crop.y = v)),
+        range('f-zoom', 'Zoom', 1, 3, 0.01, () => T.crop.zoom, (v) => (T.crop.zoom = v)));
     }
 
-    const layoutKids = [];
-    if (p.format === 'cover') layoutKids.push(seg('Text position', [['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']], () => p.textPos, (v) => (p.textPos = v), 'f-pos'));
+    const layoutKids = [], Ls = R.LAYOUTS[p.format], BOX = [['paper', 'Paper'], ['ink', 'Ink'], ['accent', 'Accent']];
+    if (!sl) layoutKids.push(seg('Style', Object.keys(Ls).map((k) => [k, Ls[k]]), () => p.layout, (v) => { if (v !== p.layout) { F.setLayout(p, v); setTimeout(rebuild, 0); } }, 'f-layout'));
+    if (sl || p.slides.length || p.layout === 'board') layoutKids.push(seg(p.layout === 'board' && !sl ? 'Background' : 'Slide background', BOX, () => p.style, (v) => (p.style = v), 'f-slide-bg'));
+    if (p.format === 'story' && p.layout !== 'classic') layoutKids.push(seg('Text position', [['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']], () => p.textPos, (v) => (p.textPos = v), 'f-pos'));
+    if (!sl && p.format === 'cover' && p.layout !== 'board') layoutKids.push(seg('Text position', [['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']], () => p.textPos, (v) => (p.textPos = v), 'f-pos'));
     if (p.format === 'story') {
-      layoutKids.push(seg('Text placement', [['bottom', 'Below photo'], ['top', 'Above photo'], ['overlay', 'Over photo']], () => p.textPos, (v) => (p.textPos = v), 'f-pos'));
+      if (p.layout === 'classic') layoutKids.push(seg('Text placement', [['bottom', 'Below photo'], ['top', 'Above photo'], ['overlay', 'Over photo']], () => p.textPos, (v) => (p.textPos = v), 'f-pos'));
       const g = h('input', { id: 'f-guides', type: 'checkbox', checked: guides }); g.addEventListener('change', () => { guides = g.checked; repaint(); });
       layoutKids.push(h('label', { class: 'check', for: 'f-guides' }, g, h('span', null, 'Show safe-area guides (never exported)')));
     }
@@ -181,17 +211,48 @@
       } }, 'Schedule all three from this date') : null,
       check('f-pin', 'Pin to my Desk', () => p.pinned, (v) => { w.pieces.forEach((x) => (x.pinned = false)); p.pinned = v; })];
 
+    /* ── Slides ────────────────────────────────────────────────────── */
+    const goSlide = (n) => F.go('edit', { id: p.id, slide: n }, { keepScroll: true });
+    const strip = p.format === 'cover' ? h('div', { class: 'slide-strip', id: 'slides', role: 'group', 'aria-label': 'Slides in this carousel' },
+      p.slides.length ? [0].concat(p.slides.map((_, i) => i + 1)).map((n) => h('button', { type: 'button', class: 'slide-btn', 'aria-current': n === at ? 'true' : null, 'aria-label': n ? `Slide ${n + 1}` : 'Cover', onclick: () => goSlide(n) }, F.thumb(p, 48, { slide: n }))) : null,
+      p.slides.length < 9 ? h('button', { type: 'button', class: 'btn small', id: 'slide-add', onclick: () => { mark('slide-add'); p.slides.splice(at, 0, F.newSlide()); if (!at) p.slides.push(p.slides.shift()); changed(); goSlide(at ? at + 1 : p.slides.length); } }, icon('plus', 16), 'Add slide') : null) : null;
+    const draftBtn = h('button', { type: 'button', class: 'btn small', id: 'slide-draft' }, 'Draft slides with Claude');
+    const draftState = h('p', { class: 'hint', role: 'status', id: 'draft-state' }, 'Uses your title, brand voice and taste note. Your Claude usage applies.');
+    let drafting = null;
+    F.onLeave(() => drafting && drafting.abort());
+    draftBtn.onclick = async () => {
+      if (drafting) { drafting.abort(); return; }
+      if (!p.title.trim()) { draftState.textContent = 'Add a title first, so the slides have a subject.'; return; }
+      const ctl = drafting = new AbortController(); draftBtn.textContent = 'Stop'; draftState.textContent = 'Writing your slides. This can take a minute…';
+      try {
+        const got = await F.draftSlides(p, ctl.signal);
+        if (!draftBtn.isConnected) return;
+        if (!got || ctl.signal.aborted) { draftState.textContent = 'Stopped. Nothing changed.'; return; }
+        const blank = (s) => !s.title.trim() && !s.body.trim() && !s.photo;
+        mark('slide-draft'); p.slides = p.slides.filter((s) => !blank(s)).concat(got).slice(0, 9); changed(); rebuild();
+        toast('Slides drafted. Check every line, and fill in anything in [brackets].', { ms: 8000, action: { label: 'Undo', fn: undo } });
+      } catch (e) { draftState.textContent = e.message; }
+      finally { drafting = null; draftBtn.textContent = 'Draft slides with Claude'; }
+    };
+    const moveSlide = (d) => { mark('slide-move'); const [x] = p.slides.splice(at - 1, 1); p.slides.splice(at - 1 + d, 0, x); changed(); goSlide(at + d); };
+    const slideKids = sl ? [h('div', { class: 'row wrap' },
+      h('button', { type: 'button', class: 'btn small', disabled: at === 1, onclick: () => moveSlide(-1) }, 'Move earlier'),
+      h('button', { type: 'button', class: 'btn small', disabled: at === p.slides.length, onclick: () => moveSlide(1) }, 'Move later'),
+      h('button', { type: 'button', class: 'btn quiet small', id: 'slide-del', onclick: () => { mark('slide-del'); p.slides.splice(at - 1, 1); changed(); goSlide(at - 1); toast('Slide removed.', { action: { label: 'Undo', fn: undo } }); } }, 'Remove slide'))]
+      : [h('p', { class: 'hint' }, p.slides.length ? 'Choose a slide under the preview to edit it.' : 'Add slides to turn this cover into a carousel of up to 10.'), S.mode === 'mine' ? [h('div', null, draftBtn), draftState] : null];
+
     const panel = h('section', { class: 'ed-panel', 'aria-label': 'Edit this piece' },
       group('Words', true, wordsKids),
-      p.format !== 'quote' ? group('Photo', true, photoKids) : null,
+      p.format === 'cover' ? group(sl ? `Slide ${at + 1} of ${p.slides.length + 1}` : 'Slides', true, slideKids) : null,
+      p.format !== 'quote' || post ? group(board ? 'Items' : 'Photo', true, photoKids) : null,
       group('Layout and type', true, layoutKids),
-      group('Logo', false, logoKids),
+      sl || post ? null : group('Logo', false, logoKids),
       group('Public details', false, detailKids),
       group('Schedule', false, schedKids),
       h('div', { class: 'ed-foot' },
         h('button', { type: 'button', class: 'btn', id: 'f-export', onclick: () => exportDialog(p, rebuild) }, icon('download', 16), 'Export PNG'),
         h('button', { type: 'button', class: 'btn quiet', id: 'f-reset', title: 'Resets crop, layout, type, color and logo to your kit. Your words stay.', onclick: () => {
-          mark('reset'); p.crop = { x: 0.5, y: 0.5, zoom: 1 }; p.textPos = 'bottom'; p.size = 'm'; p.style = 'paper'; p.showDate = false; p.look = F.snapLook(w.brand); changed(); rebuild();
+          mark('reset'); p.crop = { x: 0.5, y: 0.5, zoom: 1 }; p.style = 'paper'; F.setLayout(p, p.layout); p.size = 'm'; p.showDate = false; p.look = F.snapLook(w.brand); changed(); rebuild();
           toast('This format is back to your kit defaults. Your words stayed.', { action: { label: 'Undo', fn: undo } });
         } }, 'Reset this format'),
         S.mode === 'sample' ? h('button', { type: 'button', class: 'btn', id: 'use-layout', onclick: () => useLayout(p) }, 'Use this layout in my studio') : null));
@@ -200,8 +261,10 @@
     const undoBtn = h('button', { type: 'button', class: 'btn quiet small', id: 'ed-undo', disabled: !hist.length, onclick: undo }, icon('undo', 16), 'Undo');
     const actBtn = h('button', { type: 'button', class: 'btn primary', id: 'ed-action' });
     const focusField = (key) => {
-      const map = { title: 'f-title', quote: 'f-quote', caption: 'f-caption' };
-      if (key === 'photo') { const b2 = document.getElementById('f-photo'); if (b2) { b2.closest('details').open = true; b2.focus(); b2.classList.add('is-guided'); b2.scrollIntoView({ block: 'center' }); } return; }
+      const map = { title: 'f-title', quote: 'f-quote', caption: 'f-caption', slide: 'f-slide-title' };
+      if (at && !(key in { slide: 1, export: 1 })) return F.go('edit', { id: p.id, focus: key });
+      if (key === 'photo' || key === 'items') { const b2 = document.getElementById('f-photo'); if (b2) { b2.closest('details').open = true; b2.focus(); b2.classList.add('is-guided'); b2.scrollIntoView({ block: 'center' }); } return; }
+      if (key === 'slides') { const n = p.slides.findIndex((s) => !s.title.trim() && !s.body.trim() && !s.photo); if (n >= 0) F.go('edit', { id: p.id, slide: n + 1, focus: 'slide' }); return; }
       if (key === 'export') return exportDialog(p, rebuild);
       const el = document.getElementById(map[key]); if (!el) return;
       el.closest('details').open = true; el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center' });
@@ -232,8 +295,8 @@
     if (params.focus) setTimeout(() => focusField(params.focus), 60);
     return h('div', { class: 'editor' }, bar,
       h('div', { class: 'ed-body' },
-        h('section', { class: 'ed-stage', 'aria-label': 'Preview' }, h('div', { class: 'ed-canvas-wrap' }, canvas),
-          h('p', { class: 'stage-cap' }, `${Fm.label} · ${Fm.size}${p.sample ? ' · sample' : ''}`), notice, advice),
+        h('section', { class: 'ed-stage', 'aria-label': 'Preview' }, h('div', { class: 'ed-canvas-wrap' }, canvas), strip,
+          h('p', { class: 'stage-cap' }, `${sl ? `Slide ${at + 1}` : Fm.label} · ${Fm.size}${p.sample ? ' · sample' : ''}`), notice, advice),
         panel));
   };
 
@@ -241,7 +304,7 @@
      sample's words, photos and identity behind. */
   function useLayout(src) {
     S.mode = 'mine'; S.sample = null;
-    const n = F.newPiece(src.format, { textPos: src.textPos, size: src.size, style: src.style, crop: F.clone(src.crop) });
+    const n = F.newPiece(src.format, { textPos: src.textPos, size: src.size, style: src.style, layout: src.layout, slides: src.slides.map(() => F.newSlide()), crop: F.clone(src.crop) });
     n.look.logo.pos = src.look.logo.pos; n.look.logo.scale = src.look.logo.scale; n.look.logo.margin = src.look.logo.margin;
     n.look.pairing = src.look.pairing; n.sample = false;
     S.mine.pieces.push(n); Save.touch(); F.applyWorkspaceTheme();
@@ -254,51 +317,57 @@
     const who = F.slug(p.look.byline || F.CFG.kitName);
     return `${who}_${p.date || 'undated'}_${p.format}_${F.slug(F.pieceName(p))}.png`;
   }
-  async function renderFull(p) {
+  async function renderFull(p, slide) {
     const c = document.createElement('canvas');
-    await F.paint(c, p, { scale: 1, guides: false });
+    await F.paint(c, p, { scale: 1, slide: slide || 0, guides: false });
     return F.canvasBlob(c, 'image/png');
   }
   F.renderFull = renderFull; F.fileName = fileName;
 
   function exportDialog(p, after) {
-    const Fm = R.FORMATS[p.format], name = fileName(p), l = p.look;
+    const Fm = R.FORMATS[p.format], n = 1 + p.slides.length, l = p.look;
+    const names = n === 1 ? [fileName(p)] : Array.from({ length: n }, (_, i) => fileName(p).replace(/\.png$/, `_${String(i + 1).padStart(2, '0')}.png`)), name = names[0], what = n === 1 ? name : `${n} images`;
     const shown = [l.show.byline && l.byline && 'byline', l.show.website && l.website && 'website', l.show.handles && l.handles && 'social handle', l.show.email && l.email && 'email', l.show.phone && l.phone && 'phone', p.showDate && p.date && 'date'].filter(Boolean);
     const hidden = [!l.show.email && l.email && 'email', !l.show.phone && l.phone && 'phone', !l.show.website && l.website && 'website', !l.show.handles && l.handles && 'social handle'].filter(Boolean);
     const img = h('img', { class: 'export-img', alt: `Export preview of ${F.pieceName(p)}` });
     const state = h('p', { class: 'export-state', role: 'status', id: 'export-state' }, 'Preparing preview…');
     const bar = h('div', { class: 'progress', hidden: true }, h('span'));
-    let blob = null, url = null;
+    let blobs = [], urls = [], saved = 0;
+    const film = h('div', { class: 'export-film', role: 'group', 'aria-label': 'Slides' });
     const todo = F.todo(p).filter((t) => t.key !== 'caption');
-    const body = h('div', { class: 'export' }, h('div', { class: 'export-fig' }, img),
+    const body = h('div', { class: 'export' }, h('div', { class: 'stack' }, h('div', { class: 'export-fig' }, img), n > 1 ? film : null),
       h('div', { class: 'stack' },
-        h('dl', { class: 'facts' }, h('dt', null, 'File'), h('dd', { class: 'mono' }, name), h('dt', null, 'Size'), h('dd', null, `${Fm.size} px · PNG`),
+        h('dl', { class: 'facts' }, h('dt', null, 'File'), h('dd', { class: 'mono' }, n > 1 ? `${name} to ${String(n).padStart(2, '0')}` : name), h('dt', null, 'Size'), h('dd', null, `${Fm.size} px · PNG`),
           h('dt', null, 'Shows'), h('dd', null, shown.length ? shown.join(', ') : 'no personal details'),
           hidden.length ? [h('dt', null, 'Kept private'), h('dd', null, hidden.join(', '))] : null),
         todo.length ? h('p', { class: 'notice' }, h('strong', null, 'Check before exporting: '), todo.map((t) => t.short).join(', ') + '.') : null,
         bar, state));
-    const d = dialog({ title: 'Review export', wide: true, body, onClose: () => { if (url) setTimeout(() => URL.revokeObjectURL(url), 500); }, actions: [
+    const d = dialog({ title: 'Review export', wide: true, body, onClose: () => { urls.forEach((u) => setTimeout(() => URL.revokeObjectURL(u), 500)); }, actions: [
       { label: 'Close' },
-      { label: 'Export PNG', kind: 'primary', id: 'export-go', stay: true, disabled: true, onClick: async (e) => {
+      { label: n > 1 ? `Export ${n} images` : 'Export PNG', kind: 'primary', id: 'export-go', stay: true, disabled: true, onClick: async (e) => {
         const btn = e.currentTarget; btn.disabled = true; bar.hidden = false; state.dataset.state = 'busy';
         state.textContent = `Rendering ${Fm.size}…`;
         try {
-          const r = await Host.saveFile(name, blob);
+          const list = blobs.map((b, i) => ({ name: names[i], blob: b })).slice(saved), from = saved;
+          const res = n === 1 ? { result: await Host.saveFile(name, blobs[0]), done: 0 } : await Host.saveFiles(list, (i) => { state.textContent = `Saving image ${from + i + 1} of ${n}…`; });
+          const r = res.result; saved = n === 1 || r === 'saved' || r === 'shared' ? 0 : from + res.done;
           bar.hidden = true;
           if (r === 'saved' || r === 'shared') {
-            p.exportedAt = Date.now(); p.updatedAt = Date.now(); Save.touch(); F.lastExport = { name, blob };
+            p.exportedAt = Date.now(); p.updatedAt = Date.now(); Save.touch(); F.lastExport = { name, blob: blobs[0] };
             state.dataset.state = 'done';
-            state.textContent = r === 'shared' ? `Export complete. ${name} was handed to your share sheet.` : `Export complete. ${name} was saved to your downloads.`;
+            state.textContent = r === 'shared' ? `Export complete. ${what} ${n > 1 ? 'were' : 'was'} handed to your share sheet.` : `Export complete. ${what} ${n > 1 ? 'were' : 'was'} saved to your downloads.`;
             btn.textContent = 'Export again'; btn.disabled = false;
             if (after) d.addEventListener('close', () => { if (S.route === 'edit' && S.params.id === p.id) after(); }, { once: true });
-          } else if (r === 'declined') { state.dataset.state = ''; state.textContent = 'Export cancelled. Nothing was saved.'; btn.disabled = false; }
+          } else if (saved) { state.dataset.state = ''; state.textContent = `Saved ${saved} of ${n} images. Press Export to carry on from image ${saved + 1}.`; btn.textContent = `Export the other ${n - saved}`; btn.disabled = false; }
+          else if (r === 'declined') { state.dataset.state = ''; state.textContent = 'Export cancelled. Nothing was saved.'; btn.disabled = false; }
           else if (r === 'busy') { state.dataset.state = ''; state.textContent = 'Another save is still open. Finish it, then try again.'; btn.disabled = false; }
           else { state.dataset.state = 'bad'; state.textContent = 'This view cannot save files directly. Press and hold (or right-click) the image to save it, or open Folio in a browser.'; }
         } catch (err) { bar.hidden = true; state.dataset.state = 'bad'; state.textContent = 'The export failed. Your draft is unchanged. Try again.'; btn.disabled = false; }
       } }] });
-    renderFull(p).then((b) => {
-      blob = b; url = URL.createObjectURL(b); img.src = url;
-      state.textContent = `Ready. This is the exact ${Fm.size} file.`;
+    (async () => { const out = []; for (let i = 0; i < n; i++) out.push(await renderFull(p, i)); return out; })().then((bs) => {
+      blobs = bs; urls = bs.map((b) => URL.createObjectURL(b)); img.src = urls[0];
+      if (n > 1) film.replaceChildren(...urls.map((u, i) => h('button', { type: 'button', class: 'slide-btn', 'aria-label': `Show image ${i + 1}`, 'aria-current': i ? null : 'true', onclick: (e) => { img.src = u; film.querySelectorAll('button').forEach((b) => b.removeAttribute('aria-current')); e.currentTarget.setAttribute('aria-current', 'true'); } }, h('img', { src: u, alt: '' }))));
+      state.textContent = n > 1 ? `Ready. ${n} images, each ${Fm.size}.` : `Ready. This is the exact ${Fm.size} file.`;
       const go = d.querySelector('#export-go'); if (go) go.disabled = false;
     }).catch(() => { state.dataset.state = 'bad'; state.textContent = 'The preview could not be rendered. Close this and try again.'; });
   }

@@ -117,6 +117,9 @@
       title: str(p.title, 300), kicker: str(p.kicker, 60), caption: str(p.caption, 5000), quote: str(p.quote, 600), attribution: str(p.attribution, 120),
       photo: typeof p.photo === 'string' ? p.photo : null,
       crop: { x: clamp(Number(p.crop && p.crop.x) || 0.5, 0, 1), y: clamp(Number(p.crop && p.crop.y) || 0.5, 0, 1), zoom: clamp(Number(p.crop && p.crop.zoom) || 1, 1, 3) },
+      layout: Render.LAYOUTS[p.format][p.layout] ? p.layout : 'classic', sub: str(p.sub, 200),
+      slides: (p.format === 'cover' && Array.isArray(p.slides) ? p.slides : []).slice(0, 9).filter((s) => s && typeof s === 'object').map(newSlide),
+      items: (p.format === 'cover' && Array.isArray(p.items) ? p.items : []).filter((x) => typeof x === 'string').slice(0, 8),
       textPos: ['bottom', 'top', 'middle', 'overlay'].includes(p.textPos) ? p.textPos : 'bottom',
       size: ['s', 'm', 'l'].includes(p.size) ? p.size : 'm', style: ['paper', 'ink', 'accent'].includes(p.style) ? p.style : 'paper',
       showDate: !!p.showDate, date: validDate(p.date) ? p.date : null, pinned: !!p.pinned,
@@ -130,11 +133,16 @@
     ws.taste = { about: str(q.about, 600), note: str(q.note, 1200), noteEdited: !!q.noteEdited, readSig: str(q.readSig, 40000),
       likes: arr(q.likes, 24).filter((l) => l && ((l.kind === 'photo' && typeof l.photo === 'string') || (l.kind === 'link' && /^https?:\/\/[^\s]+$/i.test(l.url)))).map((l) => ({
         id: str(l.id, 40) || uid(), kind: l.kind, photo: l.kind === 'photo' ? l.photo : null, url: l.kind === 'link' ? str(l.url, 500) : '', why: str(l.why, 300), seen: str(l.seen, 500), looked: !!l.looked })).filter((l) => { try { return l.kind === 'photo' || !!new URL(l.url); } catch (e) { return false; } }),
-      ideas: arr(q.ideas, 5).filter((i) => i && str(i.title)).map((i) => ({ id: str(i.id, 40) || uid(), title: str(i.title, 160), angle: str(i.angle, 400), photo: str(i.photo, 200), saved: !!i.saved })),
+      ideas: arr(q.ideas, 5).filter((i) => i && str(i.title)).map((i) => ({ id: str(i.id, 40) || uid(), title: str(i.title, 160), angle: str(i.angle, 400), photo: str(i.photo, 200), style: SET_STYLES[i.style] ? i.style : 'classic', saved: !!i.saved })),
       kept: arr(q.kept, 60).filter((x) => typeof x === 'string').map((x) => x.slice(0, 160)), skipped: arr(q.skipped, 60).filter((x) => typeof x === 'string').map((x) => x.slice(0, 160)) };
     ws.kitPending = !!raw.kitPending;
     ws.lastOpened = typeof raw.lastOpened === 'string' ? raw.lastOpened : null;
     return ws;
+  }
+  function newSlide(s) {
+    s = s || {}; const c = s.crop || {};
+    return { title: str(s.title, 160), body: str(s.body, 700), photo: typeof s.photo === 'string' ? s.photo : null,
+      crop: { x: clamp(Number(c.x) || 0.5, 0, 1), y: clamp(Number(c.y) || 0.5, 0, 1), zoom: clamp(Number(c.zoom) || 1, 1, 3) } };
   }
   function normLogo(l) {
     l = l || {};
@@ -182,10 +190,31 @@
     const w = W();
     return Object.assign({
       id: uid(), setId: uid(), format, sample: S.mode === 'sample', title: '', kicker: '', caption: '', quote: '', attribution: '',
-      photo: null, crop: { x: 0.5, y: 0.5, zoom: 1 }, textPos: 'bottom', size: 'm', style: 'paper', showDate: false,
+      photo: null, crop: { x: 0.5, y: 0.5, zoom: 1 }, textPos: 'bottom', size: 'm', style: 'paper', layout: 'classic', sub: '', slides: [], items: [], showDate: false,
       date: null, pinned: false, exportedAt: null, publishedAt: null, look: snapLook(w.brand), createdAt: Date.now(), updatedAt: Date.now()
     }, o || {});
   }
+  /* Changes how a piece is drawn and starts it from that style's defaults. Words, photos and slides stay. */
+  function setLayout(p, k) {
+    const was = p.layout;
+    p.layout = k;
+    p.textPos = k === 'guide' ? 'middle' : k === 'editorial' ? 'top' : 'bottom';
+    if (p.format !== 'quote') p.style = k === 'guide' ? 'accent' : 'paper';
+    if (k === 'guide' && !p.slides.length) p.slides = [newSlide(), newSlide(), newSlide()];
+    if (k === 'board' && !p.items.length && p.photo) p.items = [p.photo];
+    if (k === 'post' && was !== 'post') { // the round picture is the author, not the post's subject
+      const last = W().pieces.filter((x) => x !== p && x.layout === 'post' && x.photo).pop();
+      p.photo = last ? last.photo : null; p.crop = last ? clone(last.crop) : { x: 0.5, y: 0.5, zoom: 1 };
+    }
+  }
+  /* A starting style for a whole set: which layout each format opens in. */
+  const SET_STYLES = {
+    classic: { label: 'Classic', note: 'Photo, label and headline', use: {} },
+    editorial: { label: 'Editorial', note: 'One large line, quiet labels', use: { cover: 'editorial', story: 'editorial' } },
+    guide: { label: 'Step by step', note: 'A numbered carousel with slides', use: { cover: 'guide', story: 'editorial' } },
+    board: { label: 'Product board', note: 'Up to eight items around a title', use: { cover: 'board', story: 'editorial' } },
+    post: { label: 'Post card', note: 'A short thought, signed by you', use: { quote: 'post' }, first: 'quote' }
+  };
   const PROJECTS = {
     week: { label: 'A week of content', kicker: 'This week', spread: [1, 2, 4] },
     launch: { label: 'A product launch', kicker: 'New', spread: [1, 2, 3] },
@@ -202,7 +231,7 @@
     const set = [
       newPiece('cover', Object.assign({}, base, { date: date(0), crop: { x: 0.5, y: 0.45, zoom: 1 } })),
       newPiece('story', Object.assign({}, base, { date: date(1), crop: { x: 0.5, y: 0.4, zoom: 1.12 } })),
-      newPiece('quote', Object.assign({}, base, { date: date(2), quote: o.quote || '' }))
+      newPiece('quote', Object.assign({}, base, { date: date(2), quote: o.quote || (o.style === 'post' ? o.title || '' : '') }))
     ];
     // A light logo would vanish on a pale card: use the dark alternate there, or start that card on the dark style.
     const q = set[2], L = q.look.logos, lum = Assets.lums.get(L.primary), alt = Assets.lums.get(L.alternate);
@@ -210,14 +239,18 @@
       if (!L.alternate) q.style = 'ink';
       else if (q.look.logo.variant === 'primary' && typeof alt === 'number' && alt < 0.4) q.look.logo.variant = 'alternate';
     }
+    const use = (SET_STYLES[o.style] || SET_STYLES.classic).use;
+    set.forEach((p) => { if (use[p.format]) setLayout(p, use[p.format]); });
     w.pieces.push(...set);
     return set;
   }
   function todo(p) {
     const t = [];
-    if (p.format !== 'quote' && !p.photo) t.push({ key: 'photo', label: p.format === 'cover' ? 'Choose cover' : 'Choose photo', short: p.format === 'cover' ? 'cover photo still needed' : 'photo still needed' });
+    if (p.layout === 'board') { if (!p.items.length) t.push({ key: 'items', label: 'Add items', short: 'items still needed' }); }
+    else if (p.format !== 'quote' && !p.photo) t.push({ key: 'photo', label: p.format === 'cover' ? 'Choose cover' : 'Choose photo', short: p.format === 'cover' ? 'cover photo still needed' : 'photo still needed' });
     if (p.format !== 'quote' && !p.title.trim()) t.push({ key: 'title', label: 'Add title', short: 'title still needed' });
     if (p.format === 'quote' && !p.quote.trim()) t.push({ key: 'quote', label: 'Add quote', short: 'quote still needed' });
+    if (p.slides && p.slides.some((s) => !s.title.trim() && !s.body.trim() && !s.photo)) t.push({ key: 'slides', label: 'Finish slides', short: 'slides still needed' });
     if (!p.caption.trim()) t.push({ key: 'caption', label: 'Finish caption', short: 'caption still needed' });
     return t;
   }
@@ -361,11 +394,13 @@
     const p = o.look ? Object.assign({}, piece, { look: o.look }) : piece;
     const look = p.look;
     const lid = look.logos[look.logo.variant] || look.logos.primary;
-    const [photo, logo] = await Promise.all([Assets.get(p.photo), Assets.get(lid)]);
+    const n = p.slides && o.slide ? Math.min(o.slide, p.slides.length) : 0, pid = n ? p.slides[n - 1].photo : p.photo;
+    const items = p.layout === 'board' && !n ? await Promise.all(p.items.map((id) => Assets.get(id))) : [];
+    const [photo, logo] = await Promise.all([Assets.get(pid), Assets.get(lid)]);
     if (canvas._seq !== seq) return null; // a newer paint superseded this one
     const info = Render.draw(canvas, p, { photo: photo && photo.img, logo: logo && logo.img, logoLum: logo && logo.rec.lum,
-      scale: o.scale || 1, guides: !!o.guides, dateLabel: p.showDate && p.date ? fmtLong(p.date) : '' });
-    info.missingPhoto = !!p.photo && !photo;
+      slide: n, items: items.filter(Boolean).map((a) => a.img), scale: o.scale || 1, guides: !!o.guides, dateLabel: p.showDate && p.date ? fmtLong(p.date) : '' });
+    info.missingPhoto = p.layout === 'board' && !n ? items.some((a) => !a) : !!pid && !photo;
     return info;
   }
   /* New drafts only: where the primary logo is hard to see and the alternate is clear, start with the alternate. */
@@ -440,7 +475,7 @@
     }
     const have = new Set(assets.map((a) => a.id));
     let missing = 0;
-    ws.pieces.forEach((p) => { if (p.photo && !have.has(p.photo)) missing++; });
+    ws.pieces.forEach((p) => [p.photo].concat(p.slides.map((s) => s.photo), p.items).forEach((id) => { if (id && !have.has(id)) missing++; }));
     return { ws, assets, skipped, missing, exportedAt: typeof doc.exportedAt === 'string' ? doc.exportedAt : null };
   }
   async function applyBackup(b) {
@@ -501,6 +536,6 @@
   }
 
   window.Folio = { CFG, S, W, h, icon, uid, today, isoDate, parseDate, addDays, validDate, fmt, fmtLong, fmtDay, fmtShort, weekStart, slug, clone, clamp,
-    newWorkspace, normalize, defaultBrand, snapLook, brandColors, lookKey, roleHex, newPiece, createSet, PROJECTS, todo, status, unfinished, pieceName, featured, reason, whenWord, primaryAction,
+    newWorkspace, normalize, defaultBrand, snapLook, brandColors, lookKey, roleHex, newPiece, newSlide, setLayout, createSet, PROJECTS, SET_STYLES, todo, status, unfinished, pieceName, featured, reason, whenWord, primaryAction,
     Assets, loadImg, canvasBlob, storageMessage, paint, fitLogos, thumb, Save, buildBackup, readBackup, applyBackup, toast, dialog, menu, filePicker };
 })();

@@ -189,6 +189,23 @@
     return 'saved';
   }
 
+  /** Saves several files in order. Resolves with the last result and how many were saved. */
+  async function saveFiles(list, onEach) {
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (!claude && coarse && navigator.canShare) { // one share sheet for all of them
+      const files = list.map((f) => new File([f.blob], f.name, { type: f.blob.type }));
+      try { if (navigator.canShare({ files })) { await navigator.share({ files }); return { result: 'shared', done: list.length }; } }
+      catch (e) { if (e && e.name === 'AbortError') return { result: 'declined', done: 0 }; }
+    }
+    for (let i = 0; i < list.length; i++) {
+      if (onEach) onEach(i);
+      const r = await saveFile(list[i].name, list[i].blob);
+      if (r !== 'saved' && r !== 'shared') return { result: r, done: i };
+      if (!claude) await new Promise((res) => setTimeout(res, 250)); // browsers drop downloads started together
+    }
+    return { result: 'saved', done: list.length };
+  }
+
   /* ── Account-name suggestion ───────────────────────────────────────── */
   /** A display name only when the host explicitly supplies one; else ''. */
   async function suggestedName() {
@@ -205,5 +222,5 @@
   /** Claude itself, or null when this view cannot ask it. Asking spends the viewer's own usage. */
   const ask = () => cap('sample');
 
-  window.FolioHost = { inClaude: !!claude, Narrator, saveFile, ask, suggestedName, hasVoiceEngine: () => !!caps.tts || webSpeech || typeof window.Audio === 'function' };
+  window.FolioHost = { inClaude: !!claude, Narrator, saveFile, saveFiles, ask, suggestedName, hasVoiceEngine: () => !!caps.tts || webSpeech || typeof window.Audio === 'function' };
 })();

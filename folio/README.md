@@ -87,3 +87,17 @@ A buyer with no logo can choose **Make one for me** at the Logo step or in Brand
 - Outside Claude, or if the viewer declines, the page offers built-in starter prompts and labels them.
 
 `tools/audit/ideas.js` checks all of this against a stand-in for Claude.
+
+## Card styles
+
+Every set opens in one of five styles, previewed on the buyer's own photo, title and kit before they choose. A piece can change style at any time in the editor.
+
+| Style | What it makes |
+| --- | --- |
+| Classic | The original cover, story and quote card |
+| Editorial | One large centered line over a photo, with quiet corner labels |
+| Step by step | A numbered cover with up to nine slides, each flat color or its own photo |
+| Product board | Up to eight items arranged around a title. Empty margins are trimmed; white backgrounds blend into a pale card. Transparent PNGs work on any color |
+| Post card | A short thought beside the buyer's portrait, name and, if ticked, handle |
+
+A carousel exports as numbered 1080 × 1350 images. **Draft slides with Claude** uses the same `sample` capability as Ideas and never sends contact details. `tools/audit/cards.js` checks all of this.

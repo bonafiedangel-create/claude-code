@@ -26,6 +26,7 @@ Serve it over http(s); opening `index.html` from disk blocks the local fonts in 
 | `js/host.js` | Speech, file saving and account-name adapters (Claude artifact host, then browser fallbacks) |
 | `js/render.js` | One canvas renderer for previews, thumbnails, exports and the brand sheet |
 | `js/core.js` | Data model, Desk priority, assets, saving, backup and restore |
+| `js/ideas.js` | Ideas page: what the buyer likes, and asking Claude |
 | `js/logo.js` | Logo maker for buyers without a logo |
 | `js/app.js`, `js/editor.js`, `js/brand.js` | Onboarding, Desk, Week, editor, Brand, Help |
 | `js/sample.js`, `assets/sample/` | The fictional Halden Light sample studio |
@@ -42,7 +43,7 @@ Level two, each buyer: everything under **Brand** in the app. A buyer's kit live
 
 ## Storage, in plain terms
 
-A studio lives in the browser it was made in (IndexedDB): identity, logos, photos, drafts, schedule, setup progress and the voice choice. Nothing is uploaded. Clearing site data or switching browser or device loses it, so **Help → Back up workspace** writes one JSON file with every image inside it, and **Restore backup** rebuilds the studio from that file after showing what it replaces. If the browser refuses storage, Folio says so in the save chip and keeps working in memory for the session.
+A studio lives in the browser it was made in (IndexedDB): identity, logos, photos, drafts, schedule, setup progress and the voice choice. It leaves the device only when the buyer asks Claude for ideas (see Ideas). Clearing site data or switching browser or device loses it, so **Help → Back up workspace** writes one JSON file with every image inside it, and **Restore backup** rebuilds the studio from that file after showing what it replaces. If the browser refuses storage, Folio says so in the save chip and keeps working in memory for the session.
 
 ## Host notes (Claude artifact)
 
@@ -74,3 +75,15 @@ The walkthrough and the three Help introductions are recorded clips in `assets/v
 ## Logo maker
 
 A buyer with no logo can choose **Make one for me** at the Logo step or in Brand → Logos. It sets their name in six typographic styles using the bundled open-license fonts, on their device, with no image model or paid service. The choice is saved as a transparent PNG primary logo, with the opposite tone as the alternate and the initials as an icon; an alternate or icon the buyer uploaded is kept. New drafts start with whichever tone is readable on their background. These are typeset starter logos, not trademark-checked marks. A logo made in the brand color keeps that color if the swatch changes later, so make it again after a rebrand. `tools/audit/logo.js` checks it.
+
+## Ideas
+
+**Give me ideas** on the Desk opens a page where the buyer shows Folio what they like (up to 24 photos and links, with a few words on why) and says what they make. Claude then suggests five ideas, each with a title, an angle and a photo to take. Folio keeps a short, editable note of what it has learned, and passes on which ideas were kept or turned down. The buyer's own edit of that note outranks everything else.
+
+- Claude runs through the artifact host's `sample` capability (declared with images and web search), on the viewer's own Claude usage, only when the button is pressed. Folio has no API key.
+- Sent to Claude: the photos (reduced to 1200 px), links, reasons, the note, the "what do you make" line, titles already used, and the brand voice fields. Contact details are never sent. The web lookup carries the links alone.
+- Claude cannot open a given link. It searches for what is public about it, and Folio says when nothing was found.
+- Photos are sent again only when something in the list changes.
+- Outside Claude, or if the viewer declines, the page offers built-in starter prompts and labels them.
+
+`tools/audit/ideas.js` checks all of this against a stand-in for Claude.

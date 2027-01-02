@@ -16,7 +16,7 @@
     return pending[name];
   }
   // Ask early: resolving can take a while and must not block a click.
-  if (claude) ['tts', 'downloads', 'user'].forEach(cap);
+  if (claude) ['tts', 'downloads', 'user', 'sample'].forEach(cap);
 
   const withTimeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(undefined), ms))]);
 
@@ -202,5 +202,8 @@
     } catch (e) { return ''; }
   }
 
-  window.FolioHost = { inClaude: !!claude, Narrator, saveFile, suggestedName, hasVoiceEngine: () => !!caps.tts || webSpeech || typeof window.Audio === 'function' };
+  /** Claude itself, or null when this view cannot ask it. Asking spends the viewer's own usage. */
+  const ask = () => cap('sample');
+
+  window.FolioHost = { inClaude: !!claude, Narrator, saveFile, ask, suggestedName, hasVoiceEngine: () => !!caps.tts || webSpeech || typeof window.Audio === 'function' };
 })();

@@ -260,6 +260,30 @@ main:focus { outline: none; }
 .brand-canvas-wrap { background: #E9E5DC; padding: 18px; width: 100%; display: flex; justify-content: center; }
 .brand-canvas { max-height: min(60vh, 520px); width: auto; max-width: 100%; box-shadow: 0 10px 28px rgba(25,24,22,.14); }
 .row.fit { width: fit-content; max-width: 100%; }
+.desk-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.desk-title .btn { flex: none; }
+.sparks { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: clamp(28px, 4vw, 64px); row-gap: 24px; align-items: start; }
+.sparks.is-new .sparks-side { order: 1; } .sparks.is-new .sparks-main { order: 2; }
+.sparks-head .btn { margin-left: -16px; }
+.sparks-head { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.sparks-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sparks-side { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.idea-status:empty { display: none; }
+.idea-status { font-weight: 500; }
+.spark { display: flex; flex-direction: column; gap: 8px; padding: 22px 0 24px; border-top: 1px solid var(--rule); }
+.spark:first-child { border-top-color: var(--ink); margin-top: 10px; }
+.spark-title { font: 400 clamp(1.7rem, 3vw, 2.5rem)/1.05 var(--display); letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.spark-angle { max-width: 56ch; }
+.spark .row { margin-top: 6px; }
+.like-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.field-error:empty { display: none; }
+.likes { display: flex; flex-direction: column; }
+.like { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--rule); }
+.like-pic { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: var(--surface); border: 1px solid var(--rule); overflow: hidden; }
+.like-pic img { width: 100%; height: 100%; object-fit: cover; }
+.like-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.like-url { font-size: 0.8125rem; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+@media (max-width: 899px) { .sparks { grid-template-columns: minmax(0, 1fr); }  .spark .row { gap: 8px; } .spark .row .btn { padding: 0 11px; } .spark .row .btn.quiet { padding: 0 4px; } }
 .mk-hint { margin-top: 8px; }
 .mk-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; }
 .mk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; position: relative; }

@@ -290,7 +290,7 @@
             h('div', { class: 'row wrap' }, listenBtn(() => i.text), h('a', { href: '#', class: 'link', id: 'help-open-' + i.key, onclick: (e) => { e.preventDefault(); i.to(); } }, i.open)))))),
       h('section', { 'aria-labelledby': 'store-h' }, h('h2', { id: 'store-h', class: 'side-title' }, 'Where your work is stored'),
         h('p', { class: 'prose' }, Store.persistent
-          ? 'Your studio lives in this browser, on this device: your name, brand kit, drafts, schedule and image files. Nothing is uploaded anywhere. If you clear this browser’s site data, or open Folio in another browser or on another device, you start with an empty studio. A backup file is how you protect your work or move it.'
+          ? 'Your studio lives in this browser, on this device: your name, brand kit, drafts, schedule and image files. It leaves this device only when you ask Claude for ideas, and then only the photos, links and notes on the Ideas page, your titles and your brand voice. If you clear this browser’s site data, or open Folio in another browser or on another device, you start with an empty studio. A backup file is how you protect your work or move it.'
           : 'This browser is not letting Folio store data, so your studio lasts only while this page stays open. Save a backup file before you leave, and restore it next time.', usage),
         h('div', { class: 'row wrap' },
           h('button', { type: 'button', class: 'btn', id: 'backup', onclick: backup }, icon('download', 16), 'Back up workspace'),

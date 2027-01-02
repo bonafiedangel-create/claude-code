@@ -27,7 +27,7 @@
     const setup = ['name', 'welcome', 'setup'].includes(route);
     document.body.dataset.route = route;
     document.body.dataset.mode = S.mode;
-    const link = (r, label) => h('a', { href: '#' + r, class: 'nav-link', 'aria-current': S.route === r ? 'page' : null, onclick: (e) => { e.preventDefault(); go(r); } }, label);
+    const link = (r, label) => h('a', { href: '#' + r, class: 'nav-link', 'aria-current': S.route === r || (r === 'desk' && S.route === 'ideas') ? 'page' : null, onclick: (e) => { e.preventDefault(); go(r); } }, label);
     mast.replaceChildren(
       h('a', { href: '#desk', class: 'mark', 'aria-label': CFG.kitName + ', go to Desk', onclick: (e) => { e.preventDefault(); if (!setup) go('desk'); } },
         h('span', { class: 'mark-glyph', html: CFG.markSvg }), h('span', { class: 'mark-name' }, CFG.kitName)),
@@ -37,7 +37,7 @@
         setup ? null : h('a', { href: '#help', class: 'nav-link help-link', 'aria-current': S.route === 'help' ? 'page' : null, onclick: (e) => { e.preventDefault(); go('help'); } }, icon('help', 18), h('span', null, 'Help')))
     );
     tabs.hidden = setup || route === 'edit';
-    tabs.replaceChildren(...MAIN.map((r) => h('a', { href: '#' + r, 'aria-current': S.route === r ? 'page' : null, onclick: (e) => { e.preventDefault(); go(r); } }, icon(r, 22), h('span', null, r[0].toUpperCase() + r.slice(1)))));
+    tabs.replaceChildren(...MAIN.map((r) => h('a', { href: '#' + r, 'aria-current': S.route === r || (r === 'desk' && S.route === 'ideas') ? 'page' : null, onclick: (e) => { e.preventDefault(); go(r); } }, icon(r, 22), h('span', null, r[0].toUpperCase() + r.slice(1)))));
     banner.replaceChildren();
     if (S.mode === 'sample') {
       banner.append(h('div', { class: 'sample-bar', role: 'status' },
@@ -391,7 +391,8 @@
     const w = W(), f = F.featured(w), ob = w.onboarding;
     const head = h('header', { class: 'desk-head' },
       h('p', { class: 'eyebrow' }, F.fmtDay(today())),
-      h('h1', { class: 'display' }, 'On your desk'));
+      h('div', { class: 'desk-title' }, h('h1', { class: 'display' }, 'On your desk'),
+        S.mode === 'mine' ? h('button', { type: 'button', class: 'btn small', id: 'desk-ideas', onclick: () => go('ideas') }, 'Give me ideas') : null));
     const mainCol = h('section', { class: 'desk-main', 'aria-labelledby': 'desk-piece-title' }, head);
 
     if (!f) {

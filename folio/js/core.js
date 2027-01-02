@@ -50,6 +50,7 @@
     sound: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
     pen: '<path d="M4.5 19.5 6 14.5 15.5 5l3.5 3.5L9.5 18zM13.5 7l3.5 3.5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     photo: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -82,7 +83,7 @@
       v: 1, createdAt: Date.now(),
       profile: { preferredName: '' },
       onboarding: { stage: 'name', step: 0, mode: null, voice: false, done: false, project: null },
-      brand: defaultBrand(), pieces: [], ideas: [], kitPending: false, lastOpened: null
+      brand: defaultBrand(), pieces: [], ideas: [], taste: { about: '', note: '', noteEdited: false, readSig: '', likes: [], ideas: [], kept: [], skipped: [] }, kitPending: false, lastOpened: null
     };
   }
   const str = (v, max) => (typeof v === 'string' ? v.slice(0, max || 4000) : '');
@@ -125,6 +126,12 @@
     ws.ideas = (Array.isArray(raw.ideas) ? raw.ideas : []).slice(0, 2000).filter((i) => i && typeof i === 'object').map((i) => ({
       id: str(i.id, 40) || uid(), title: str(i.title, 300), note: str(i.note, 2000), photo: typeof i.photo === 'string' ? i.photo : null, createdAt: Number(i.createdAt) || Date.now()
     }));
+    const q = raw.taste || {}, arr = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []);
+    ws.taste = { about: str(q.about, 600), note: str(q.note, 1200), noteEdited: !!q.noteEdited, readSig: str(q.readSig, 40000),
+      likes: arr(q.likes, 24).filter((l) => l && ((l.kind === 'photo' && typeof l.photo === 'string') || (l.kind === 'link' && /^https?:\/\/[^\s]+$/i.test(l.url)))).map((l) => ({
+        id: str(l.id, 40) || uid(), kind: l.kind, photo: l.kind === 'photo' ? l.photo : null, url: l.kind === 'link' ? str(l.url, 500) : '', why: str(l.why, 300), seen: str(l.seen, 500), looked: !!l.looked })).filter((l) => { try { return l.kind === 'photo' || !!new URL(l.url); } catch (e) { return false; } }),
+      ideas: arr(q.ideas, 5).filter((i) => i && str(i.title)).map((i) => ({ id: str(i.id, 40) || uid(), title: str(i.title, 160), angle: str(i.angle, 400), photo: str(i.photo, 200), saved: !!i.saved })),
+      kept: arr(q.kept, 60).filter((x) => typeof x === 'string').map((x) => x.slice(0, 160)), skipped: arr(q.skipped, 60).filter((x) => typeof x === 'string').map((x) => x.slice(0, 160)) };
     ws.kitPending = !!raw.kitPending;
     ws.lastOpened = typeof raw.lastOpened === 'string' ? raw.lastOpened : null;
     return ws;
